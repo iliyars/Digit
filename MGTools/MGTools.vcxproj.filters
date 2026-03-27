@@ -611,11 +611,19 @@
     <ClInclude Include="Include\Graph\Palette.h">
       <Filter>Header Files\Graph_H</Filter>
     </ClInclude>
+    <ClInclude Include="MGToolsExport.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Resource.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
-    <CustomBuild Include="MGTools.def">
+    <ResourceCompile Include="MGTools.rc">
       <Filter>Source Files</Filter>
-    </CustomBuild>
-    <CustomBuild Include="ReadMe.txt" />
+    </ResourceCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <Library Include="GLUT32.LIB" />
   </ItemGroup>
 </Project>

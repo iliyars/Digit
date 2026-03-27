@@ -15,6 +15,7 @@
     <SccLocalPath />
     <Keyword>MFCProj</Keyword>
     <ProjectGuid>{73A10FAD-863F-2B93-476F-EEF060AB33C6}</ProjectGuid>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
   </PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" Label="Configuration">
@@ -60,14 +61,8 @@
       <Optimization>MaxSpeed</Optimization>
       <SuppressStartupBanner>true</SuppressStartupBanner>
       <WarningLevel>Level3</WarningLevel>
-      <AdditionalIncludeDirectories>
-        MGTools;
-        MGTools\Include;
-        InterfSolver;
-        InterfSolver\INCLUDE
-        %(AdditionalIncludeDirectories)
-      </AdditionalIncludeDirectories>
-      <PreprocessorDefinitions>WIN32;NDEBUG;_WINDOWS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>$(SolutionDir);MGTools;MGTools\Include;InterfSolver;InterfSolver\INCLUDE;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>_CRT_SECURE_NO_WARNINGS;_WIN32_WINNT=0x0A00;WIN32;NDEBUG;_WINDOWS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <AssemblerListingLocation>$(IntDir)</AssemblerListingLocation>
       <BrowseInformation>true</BrowseInformation>
       <PrecompiledHeaderOutputFile>$(IntDir)Digit.pch</PrecompiledHeaderOutputFile>
@@ -75,6 +70,8 @@
       </PrecompiledHeader>
       <ObjectFileName>$(IntDir)</ObjectFileName>
       <ProgramDataBaseFileName>$(IntDir)Digit.pdb</ProgramDataBaseFileName>
+      <MinimalRebuild />
+      <LanguageStandard>stdcpp17</LanguageStandard>
     </ClCompile>
     <Midl>
       <SuppressStartupBanner>true</SuppressStartupBanner>
@@ -101,8 +98,8 @@
       </AdditionalLibraryDirectories>
       <AdditionalDependencies>
         MGTools.lib;
-        InterfSolver.lib;
-        %(AdditionalDependencies)
+ InterfSolver.lib;
+ApertureCore.lib         %(AdditionalDependencies)
       </AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
@@ -114,16 +111,11 @@
       <Optimization>Disabled</Optimization>
       <SuppressStartupBanner>true</SuppressStartupBanner>
       <WarningLevel>Level3</WarningLevel>
-      <MinimalRebuild>true</MinimalRebuild>
-      <DebugInformationFormat>EditAndContinue</DebugInformationFormat>
-      <AdditionalIncludeDirectories>
-        MGTools;
-        MGTools\Include;
-        InterfSolver;
-        InterfSolver\INCLUDE
-        %(AdditionalIncludeDirectories)
-      </AdditionalIncludeDirectories>
-      <PreprocessorDefinitions>WIN32;_DEBUG;_WINDOWS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <MinimalRebuild>
+      </MinimalRebuild>
+      <DebugInformationFormat>ProgramDatabase</DebugInformationFormat>
+      <AdditionalIncludeDirectories>$(SolutionDir);MGTools;MGTools\Include;InterfSolver;InterfSolver\INCLUDE;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>_CRT_SECURE_NO_WARNINGS;_WIN32_WINNT=0x0A00;WIN32;_DEBUG;_WINDOWS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <AssemblerListingLocation>$(IntDir)</AssemblerListingLocation>
       <BrowseInformation>true</BrowseInformation>
       <PrecompiledHeaderOutputFile>$(IntDir)Digit.pch</PrecompiledHeaderOutputFile>
@@ -132,6 +124,7 @@
       <ObjectFileName>$(IntDir)</ObjectFileName>
       <ProgramDataBaseFileName>$(IntDir)Digit.pdb</ProgramDataBaseFileName>
       <BasicRuntimeChecks>EnableFastChecks</BasicRuntimeChecks>
+      <LanguageStandard>stdcpp17</LanguageStandard>
     </ClCompile>
     <Midl>
       <SuppressStartupBanner>true</SuppressStartupBanner>
@@ -153,22 +146,49 @@
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <SubSystem>Windows</SubSystem>
       <OutputFile>$(OutDir)Digit.exe</OutputFile>
-      <AdditionalLibraryDirectories>
-        Build\Debug;
-        Build\Debug;
-        %(AdditionalLibraryDirectories)
+      <AdditionalLibraryDirectories>Build\$(Configuration);$(SolutionDir)\ApertureCore\$(Platform)\$(Configuration)
+; %(AdditionalLibraryDirectories)
       </AdditionalLibraryDirectories>
       <AdditionalDependencies>
         MGTools.lib;
-        InterfSolver.lib;
-        %(AdditionalDependencies)
+ InterfSolver.lib;
+ApertureCore.lib         %(AdditionalDependencies)
       </AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="Controls\CApertureCtrls.cpp" />
+    <ClCompile Include="DigitMode\BoundsHandler.cpp" />
+    <ClCompile Include="DigitMode\BoundsInputHandler.cpp" />
+    <ClCompile Include="DigitMode\BoundsToolAdapter.cpp" />
+    <ClCompile Include="DigitMode\CFringeSegment.cpp" />
+    <ClCompile Include="DigitMode\CommandDispatcher.cpp" />
+    <ClCompile Include="DigitMode\Commands\AddShapeCommand.cpp" />
+    <ClCompile Include="DigitMode\Commands\AllCommands.cpp" />
+    <ClCompile Include="DigitMode\Commands\RemoveShapeCommand.cpp" />
+    <ClCompile Include="DigitMode\Commands\ReplaceShapeCommand.cpp" />
+    <ClCompile Include="DigitMode\CursorManager.cpp" />
+    <ClCompile Include="DigitMode\DraftShape.cpp" />
+    <ClCompile Include="DigitMode\EditMode.cpp" />
+    <ClCompile Include="DigitMode\FringeInputHandler.cpp" />
+    <ClCompile Include="DigitMode\FringeSegmentAdaptor.cpp" />
+    <ClCompile Include="DigitMode\FringeToolAdapter.cpp" />
+    <ClCompile Include="DigitMode\HitTester.cpp" />
+    <ClCompile Include="DigitMode\InputHandler.cpp" />
+    <ClCompile Include="DigitMode\InputHandlerAdapter.cpp" />
+    <ClCompile Include="DigitMode\InteractionManager.cpp" />
+    <ClCompile Include="DigitMode\NavigationInputHandler.cpp" />
+    <ClCompile Include="DigitMode\Rendering\EllipseRenderer.cpp" />
+    <ClCompile Include="DigitMode\Rendering\PolygonRenderer.cpp" />
+    <ClCompile Include="DigitMode\Rendering\RectangleRenderer.cpp" />
+    <ClCompile Include="DigitMode\Rendering\ShapeDrawDispatcher.cpp" />
+    <ClCompile Include="DigitMode\Rendering\ShapeDrawStyle.cpp" />
+    <ClCompile Include="DigitMode\SelectionManager.cpp" />
+    <ClCompile Include="DigitMode\ShapeConversionHelpers.cpp" />
+    <ClCompile Include="DigitMode\TooltipGenerator.cpp" />
+    <ClCompile Include="DigitMode\WavefrontSolver\WavefrontFromContours.cpp" />
     <ClCompile Include="MainFrame\CommentsFileDlg.cpp" />
     <ClCompile Include="MainFrame\MainFrm.cpp" />
-    <ClCompile Include="Controls\BoundCtrls.cpp" />
     <ClCompile Include="Controls\controls.cpp" />
     <ClCompile Include="Controls\ImageCtrls.cpp" />
     <ClCompile Include="Utils\Edit\BaseTextDoc.cpp" />
@@ -195,11 +215,11 @@
     <ClCompile Include="Options\ApproxSetDlg.cpp" />
     <ClCompile Include="Options\ToolBarsDlg.cpp" />
     <ClCompile Include="ImageFeatures\SectionFrame.cpp" />
-    <ClCompile Include="ImageFeatures\ZoomDlg.cpp" />
     <ClCompile Include="DigitMode\DigitInfo.cpp" />
     <ClCompile Include="DigitMode\DotInfo.cpp" />
     <ClCompile Include="DigitMode\SectionInfo.cpp" />
     <ClCompile Include="DigitMode\ZapLineInfo.cpp" />
+    <ClCompile Include="DigitMode\\RedCenterDetector.cpp" />
     <ClCompile Include="Digit.cpp" />
     <ClCompile Include="StdAfx.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">Create</PrecompiledHeader>
@@ -207,17 +227,67 @@
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">Create</PrecompiledHeader>
       <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">stdafx.h</PrecompiledHeaderFile>
     </ClCompile>
+    <ClCompile Include="DigitMode\FringeConstructor.cpp" xmlns="" />
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="Digit.rc" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="AppDef.h" />
+    <ClInclude Include="Controls\CApertureCtrls.h" />
+    <ClInclude Include="DigitMode\BoundsHandler.h" />
+    <ClInclude Include="DigitMode\BoundsInputHandler.h" />
+    <ClInclude Include="DigitMode\BoundsToolAdapter.h" />
+    <ClInclude Include="DigitMode\CFringeSegment.h" />
+    <ClInclude Include="DigitMode\CommandDispatcher.h" />
+    <ClInclude Include="DigitMode\Commands\AddShapeCommand.h" />
+    <ClInclude Include="DigitMode\Commands\AllCommands.h" />
+    <ClInclude Include="DigitMode\Commands\AutoNumberingAlgorithm.h" />
+    <ClInclude Include="DigitMode\Commands\AutoNumberingAlgorithmSaddles.h" />
+    <ClInclude Include="DigitMode\Commands\Command.h" />
+    <ClInclude Include="DigitMode\Commands\RemoveShapeCommand.h" />
+    <ClInclude Include="DigitMode\Commands\ReplaceShapeCommand.h" />
+    <ClInclude Include="DigitMode\CreateNumLines.hxx" />
+    <ClInclude Include="DigitMode\CursorManager.h" />
+    <ClInclude Include="DigitMode\DigitInfoExt.hxx" />
+    <ClInclude Include="DigitMode\DigitInfoFringe.hxx" />
+    <ClInclude Include="DigitMode\FringeSegmentAdaptor.h" />
+    <ClInclude Include="DigitMode\FringeToolAdapter.h" />
+    <ClInclude Include="DigitMode\IInteractionTool.h" />
+    <ClInclude Include="DigitMode\InputHandlerAdapter.h" />
+    <ClInclude Include="DigitMode\InteractionManager.h" />
+    <ClInclude Include="DigitMode\WavefrontSolver\IsoLinesToTopogram.h" />
+    <ClInclude Include="DigitMode\RedCenterDetector.h" />
+    <ClInclude Include="DigitMode\ShapeConversionHelpers.h" />
+    <ClInclude Include="DigitMode\ToolCapabilities.h" />
+    <ClInclude Include="DigitMode\ToolContext.h" />
+    <ClInclude Include="DigitMode\WavefrontSolver\WavefrontFromContours.h" />
+    <ClInclude Include="DigitMode\\DigitizationParams.h" />
+    <ClInclude Include="DigitMode\DraftShape.h" />
+    <ClInclude Include="DigitMode\EditMode.h" />
+    <ClInclude Include="DigitMode\FringeInputHandler.h" />
+    <ClInclude Include="DigitMode\HitTester.h" />
+    <ClInclude Include="DigitMode\IBoundsData.h" />
+    <ClInclude Include="DigitMode\IInputHandler.h" />
+    <ClInclude Include="DigitMode\InputHandler.h" />
+    <ClInclude Include="DigitMode\NavigationInputHandler.h" />
+    <ClInclude Include="DigitMode\Rendering\EllipseRenderer.h" />
+    <ClInclude Include="DigitMode\Rendering\IShapeRenderer.h" />
+    <ClInclude Include="DigitMode\Rendering\PolygonRenderer.h" />
+    <ClInclude Include="DigitMode\Rendering\RectangleRenderer.h" />
+    <ClInclude Include="DigitMode\Rendering\ShapeDrawDispatcher.h" />
+    <ClInclude Include="DigitMode\Rendering\ShapeDrawStyle.h" />
+    <ClInclude Include="DigitMode\SelectionManager.h" />
+    <ClInclude Include="DigitMode\SelectNumber.hxx" />
+    <ClInclude Include="DigitMode\TooltipGenerator.h" />
+    <ClInclude Include="FileUtils.h" />
+    <ClInclude Include="ImageTempl\ViewTransform.h" />
     <ClInclude Include="MainFrame\CommentsFileDlg.h" />
     <ClInclude Include="MainFrame\MainFrm.h" />
-    <ClInclude Include="Controls\BoundCtrls.h" />
     <ClInclude Include="Controls\controls.h" />
     <ClInclude Include="Controls\ImageCtrls.h" />
     <ClInclude Include="Controls\MeasureCtrls.h" />
+    <ClInclude Include="resource.h" />
     <ClInclude Include="Utils\Edit\BaseTextDoc.h" />
     <ClInclude Include="Utils\Edit\BaseTextFrm.h" />
     <ClInclude Include="Utils\Edit\BaseTextView.h" />
@@ -240,23 +310,163 @@
     <ClInclude Include="Options\ApproxSetDlg.h" />
     <ClInclude Include="Options\ToolBarsDlg.h" />
     <ClInclude Include="ImageFeatures\SectionFrame.h" />
-    <ClInclude Include="ImageFeatures\ZoomDlg.h" />
     <ClInclude Include="DigitMode\DigitInfo.h" />
     <ClInclude Include="DigitMode\DotInfo.h" />
     <ClInclude Include="DigitMode\SectionInfo.h" />
     <ClInclude Include="DigitMode\ZapLineInfo.h" />
     <ClInclude Include="Digit.h" />
     <ClInclude Include="StdAfx.h" />
+    <ClInclude Include="DigitMode\FringeConstructor.h" xmlns="" />
   </ItemGroup>
   <ItemGroup>
-    <None Include="RusLangD.vcxproj.filters" />
+    <None Include=".github\copilot-instructions.md" />
+    <None Include=".vsconfig" />
+    <None Include="ApertureCore\.gitignore" />
+    <None Include="AUTONUMBERING_COMMAND_COMPLETE.md" />
+    <None Include="AUTONUMBERING_FINAL_STATUS.md" />
+    <None Include="Backlog\ANALYSIS_MultipleReloads.md" />
+    <None Include="DIGITINFO_DEPENDENCY_ANALYSIS.md" />
+    <None Include="DIGITINFO_EXTRACTION_CHECKLIST.md" />
+    <None Include="DIGITINFO_EXTRACTION_SUMMARY.md" />
+    <None Include="DIGITINFO_REFACTORING_GUIDE.md" />
+    <None Include="Docs\ApertureEditing_ImplementationPlan.md" />
+    <None Include="Docs\ARCHITECTURAL_DECISION_INTERACTION_MANAGER.md" />
+    <None Include="Docs\ARCHITECTURE_ANALYSIS_INTERACTION_MANAGER.md" />
+    <None Include="Docs\AutoNumberingAlgorithm_Implementation.md" />
+    <None Include="Docs\AutoNumberingCommand_Integration.md" />
+    <None Include="Docs\AutoNumberingCommand_QuickRef.md" />
+    <None Include="Docs\AutoNumbering_DeliverySummary.md" />
+    <None Include="Docs\AutoNumbering_Limitations_FutureWork.md" />
+    <None Include="Docs\AutoNumbering_README.md" />
+    <None Include="Docs\AUTONUMBERING_REFINED_TESTS.md" />
+    <None Include="Docs\AutoNumbering_TechnicalReference.md" />
+    <None Include="Docs\AUTONUMBERING_TEST_REFINEMENT_COMPLETE.md" />
+    <None Include="docs\boundCtrls-dependency-graph.md" />
+    <None Include="Docs\BOUNDS_DOCS_INDEX.md" />
+    <None Include="Docs\BOUNDS_DOCUMENTATION_INDEX.md" />
+    <None Include="Docs\BOUNDS_EDITING_ARCHITECTURE.md" />
+    <None Include="Docs\BOUNDS_EDITING_IMPLEMENTATION_GUIDE.md" />
+    <None Include="Docs\BOUNDS_EDITING_PROJECT_SUMMARY.md" />
+    <None Include="Docs\BOUNDS_EDITING_QUICK_REFERENCE.md" />
+    <None Include="Docs\BOUNDS_EDITING_RESTORATION_PLAN.md" />
+    <None Include="Docs\BOUNDS_GAP_ANALYSIS.md" />
+    <None Include="Docs\BOUNDS_IMPLEMENTATION_PLAN.md" />
+    <None Include="Docs\BOUNDS_QUICKSTART.md" />
+    <None Include="Docs\BOUNDS_QUICK_REFERENCE.md" />
+    <None Include="Docs\BOUNDS_REVIEW_SUMMARY.md" />
+    <None Include="Docs\BOUNDS_UI_COMMAND_PATTERN.md" />
+    <None Include="Docs\BOUNDS_UI_IMPLEMENTATION_GUIDE.md" />
+    <None Include="Docs\BOUNDS_VISUAL_ARCHITECTURE.md" />
+    <None Include="Docs\BOXSELECTION_TEST_FAILURE_ANALYSIS.md" />
+    <None Include="Docs\BOXSELECTION_TEST_FIX_COMPLETE.md" />
+    <None Include="docs\CApertureCtrls-CleanArchitecture.md" />
+    <None Include="docs\CApertureCtrls-Simplified.md" />
+    <None Include="Docs\COMPLETE_SOLUTION_SUMMARY.md" />
+    <None Include="Docs\CoordinateSystemMarking_Summary.md" />
+    <None Include="Docs\DAY_1_COMPLETE.md" />
+    <None Include="Docs\DAY_1_SUMMARY.md" />
+    <None Include="Docs\DAY_2_COMPLETE.md" />
+    <None Include="Docs\DAY_2_IMPLEMENTATION_GUIDE.md" />
+    <None Include="Docs\DAY_2_STATUS.md" />
+    <None Include="Docs\DAY_3_COMPLETE.md" />
+    <None Include="Docs\DAY_3_INTEGRATION_PLAN.md" />
+    <None Include="Docs\DIGITINFO_DOCUMENTATION_SUMMARY.md" />
+    <None Include="Docs\DRAWMODETEST_COMMAND_MIGRATION.md" />
+    <None Include="Docs\DRAWMODETEST_FIX_SUMMARY.md" />
+    <None Include="Docs\Fix_MultipleSegments_SameNumber.md" />
+    <None Include="Docs\FRINGES_EDITOR_UX_SPECIFICATIONS.md" />
+    <None Include="Docs\FRINGE_MODEL_TRANSITION_PLAN.md" />
+    <None Include="Docs\HandleSystem-Implementation-Status.md" />
+    <None Include="Docs\HitTester_BeyondEndpoint_Fix.md" />
+    <None Include="Docs\HitTester_Tolerance_Fix.md" />
+    <None Include="Docs\HONEST_ADMISSION.md" />
+    <None Include="Docs\IMPLEMENTATION_VERIFICATION.md" />
+    <None Include="Docs\IMPLEMENT_UX.md" />
+    <None Include="Docs\INDEX.md" />
+    <None Include="Docs\INPUTHANDLERTEST_REWRITE.md" />
+    <None Include="Docs\INPUTHANDLER_ACTIVE_SEGMENT_DESIGN.md" />
+    <None Include="Docs\INTERACTIONMANAGER_DOCUMENTATION_INDEX.md" />
+    <None Include="Docs\INTERACTION_MANAGER_MASTER_ROADMAP.md" />
+    <None Include="Docs\INTERACTION_MANAGER_QUICK_REFERENCE.md" />
+    <None Include="Docs\INTERACTION_MANAGER_SPECIFICATION.md" />
+    <None Include="Docs\MFC_Auxiliary_Audit.md" />
+    <None Include="Docs\MIDDLE_REFACTORING_DELIVERY.md" />
+    <None Include="Docs\MIDDLE_REFACTORING_INDEX.md" />
+    <None Include="Docs\MIDDLE_REFACTORING_QUICK_REFERENCE.md" />
+    <None Include="Docs\MIDDLE_REFACTORING_TEST_GUIDE.md" />
+    <None Include="Docs\MIDDLE_REFACTORING_TEST_SUMMARY.md" />
+    <None Include="Docs\NAVIGATE_MODE_IMPLEMENTATION.md" />
+    <None Include="Docs\NAVIGATE_MODE_INTEGRATION_FIX.md" />
+    <None Include="Docs\NAVIGATE_MODE_VISUALIZATION_FIXES.md" />
+    <None Include="Docs\Phase1_CompletionReport.md" />
+    <None Include="Docs\PHASE2_ACTION_ITEMS.md" />
+    <None Include="Docs\Phase2_CompletionReport.md" />
+    <None Include="Docs\PHASE2_COMPLETION_ROADMAP.md" />
+    <None Include="Docs\PHASE2_DOCUMENTATION_INDEX.md" />
+    <None Include="Docs\Phase2_DrawMode_Complete.md" />
+    <None Include="Docs\PHASE2_FINAL_ASSESSMENT.md" />
+    <None Include="Docs\PHASE2_INTEGRATION_COMPLETE.md" />
+    <None Include="Docs\PHASE2_INTEGRATION_GUIDE.md" />
+    <None Include="Docs\PHASE2_PROGRESS_ANALYSIS.md" />
+    <None Include="Docs\PHASE2_REVIEW_SUMMARY.md" />
+    <None Include="Docs\PHASE2_REWRITE_SUMMARY.md" />
+    <None Include="Docs\PHASE2_STATUS_VISUAL.md" />
+    <None Include="Docs\PHASE2_VERIFICATION.md" />
+    <None Include="Docs\Phase3_TestingReport.md" />
+    <None Include="Docs\Phase4_CompletionReport.md" />
+    <None Include="Docs\PHASE5_BOUNDS_SOLUTION_SUMMARY.md" />
+    <None Include="Docs\PHASE5_INPUT_ARCHITECTURE_GUIDE.md" />
+    <None Include="Docs\PHASE5_SESSION_SUMMARY_AND_ARCHITECTURE.md" />
+    <None Include="Docs\PHASE_1_COMPLETE.md" />
+    <None Include="Docs\PHASE_1_DAY_1_STATUS.md" />
+    <None Include="Docs\PHASE_1_IMPLEMENTATION_ROADMAP.md" />
+    <None Include="Docs\PHASE_1_PROGRESS.md" />
+    <None Include="Docs\PHASE_A_COMPLETE.md" />
+    <None Include="Docs\PHASE_A_VISUAL_FIXES.md" />
+    <None Include="Docs\PHASE_B_BUGFIXES.md" />
+    <None Include="Docs\PHASE_B_COMPLETE.md" />
+    <None Include="Docs\REAL_TEST_ANALYSIS.md" />
+    <None Include="Docs\ROADMAP_UX.md" />
+    <None Include="Docs\SADDLETOPOLOGY_TEST_IS_CORRECT.md" />
+    <None Include="Docs\SEGMENT_PRIMARY_MIGRATION.md" />
+    <None Include="Docs\SOLUTION_CARD.md" />
+    <None Include="Docs\SPRINT1_FRINGE_CONSTRUCTION_GUIDE.md" />
+    <None Include="Docs\TESTS_ARE_SPECIFICATION.md" />
+    <None Include="Docs\TEST_SUITE_FIXES_SUMMARY.md" />
+    <None Include="Docs\TWO_TESTS_GREEN.md" />
+    <None Include="Docs\ZAP_SECTIONS_CORRECTION.md" />
+    <None Include="Docs\РЕДАКТОР.md" />
+    <None Include="IMPLEMENTATION_COMPLETE.md" />
+    <None Include="IMPLEMENTATION_STATUS.md" />
+    <None Include="ISSUE_RESOLUTION_AutoNumbering_CircularTest.md" />
+    <None Include="README_DIGITINFO_ANALYSIS.md" />
+    <None Include="Scripts\Add_DrawModeTest.ps1" />
+    <None Include="Scripts\Add_Phase1_Impl_To_Tests.ps1" />
+    <None Include="Scripts\Add_Phase1_Tests.ps1" />
+    <None Include="Scripts\Refactor_CFringe_To_CFringeSegment.ps1" />
+    <None Include="VISUAL_STUDIO_SETUP.md" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
   </ImportGroup>
   <ItemGroup>
-  <None Include="glut32.dll">
-    <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-  </None>
-</ItemGroup>
+    <None Include="Docs\GOOGLE_TEST_INSTALL_GUIDE.md" />
+    <None Include="Docs\GOOGLE_TEST_SETUP_SUMMARY.md" />
+    <None Include="Docs\GOOGLE_TEST_VISUAL_STUDIO_SETUP.md" />
+    <None Include="Docs\RUN_TESTS_QUICK_START.md" />
+    <None Include="export-vs-config.ps1" />
+    <None Include="glut32.dll">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <Text Include="DIGITINFO_DEPENDENCY_GRAPH.txt" />
+  </ItemGroup>
+  <ItemGroup>
+    <Image Include="res\Digit.ico" />
+    <Image Include="res\DigitDoc.ico" />
+    <Image Include="res\Toolbar.bmp" />
+    <Image Include="Res\toolbar_aperture.bmp" />
+    <Image Include="Res\toolbar_aperture8bit.bmp" />
+  </ItemGroup>
 </Project>

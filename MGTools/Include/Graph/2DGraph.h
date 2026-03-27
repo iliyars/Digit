@@ -1,4 +1,4 @@
-#if !defined(AFX_2DGRAPH_H__D9193454_4B82_410B_84DF_87251FB1CA1D__INCLUDED_)
+﻿#if !defined(AFX_2DGRAPH_H__D9193454_4B82_410B_84DF_87251FB1CA1D__INCLUDED_)
 #define AFX_2DGRAPH_H__D9193454_4B82_410B_84DF_87251FB1CA1D__INCLUDED_
 
 #if _MSC_VER > 1000
@@ -33,15 +33,16 @@ const double D_EXCLUDE_VAL = 0.00005;
 #define IDMR_Play             (WM_USER+1017)
 #define IDMR_Coordinates      (WM_USER+1018)
 
-#include "..\..\Include\Utils\DibApi.h"
+#include "Include\Utils\DibApi.h"
 #include "DataType.h"
+#include "MGToolsExport.h"
 #include <math.h>
 
 class CMPreviewView;
 /////////////////////////////////////////////////////////////////////////////
 // C2DGraph view
 
-class C2DGraph : public CScrollView
+class MGTOOLS_API C2DGraph : public CScrollView
 {
 protected:
 	DECLARE_DYNCREATE(C2DGraph)

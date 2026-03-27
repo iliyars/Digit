@@ -1,20 +1,20 @@
-// BaseImageView.cpp : implementation file
+п»ї// BaseImageView.cpp : implementation file
 //
 /***********************************************************************************
- МОДУЛЬ: BaseImageView.cpp
- НАЗНАЧЕНИЕ:
-         Базовое представление архитектуры документ-представления      
+ РњРћР”РЈР›Р¬: BaseImageView.cpp
+ РќРђР—РќРђР§Р•РќРР•:
+         Р‘Р°Р·РѕРІРѕРµ РїСЂРµРґСЃС‚Р°РІР»РµРЅРёРµ Р°СЂС…РёС‚РµРєС‚СѓСЂС‹ РґРѕРєСѓРјРµРЅС‚-РїСЂРµРґСЃС‚Р°РІР»РµРЅРёСЏ      
 ************************************************************************************/
 //C:\Ilya\Programming\cpp\Numbering\ImageTempl\BaseImageView.cpp
-#include "..\stdafx.h"
-#include "..\AppDef.h"
+#include "stdafx.h"
+#include "AppDef.h"
 #include "BaseImageDoc.h"
 #include "BaseImageView.h"
-#include "..\Utils\mutils.h"
+#include "Utils\mutils.h"
 
-#include "..\MGTools\Include\Graph\GraphTools.h"
-#include "..\MGTools\Include\Utils\Utils.h"
-#include "..\MGTools\Include\Utils\DibApi.h"
+#include "MGTools\Include\Graph\GraphTools.h"
+#include "MGTools\Include\Utils\Utils.h"
+#include "MGTools\Include\Utils\DibApi.h"
 
 #ifdef _DEBUG
 #define new DEBUG_NEW
@@ -25,19 +25,27 @@ static char THIS_FILE[] = __FILE__;
 /////////////////////////////////////////////////////////////////////////////
 // CBaseImageView
 
-IMPLEMENT_DYNCREATE(CBaseImageView, SECZoomView)
+IMPLEMENT_DYNCREATE(CBaseImageView, CScrollView)
 
 CBaseImageView::CBaseImageView()
 {
     SetScrollSizes(MM_TEXT, CSize(0, 0));
-    //Turn on zooming, default is zooming off.
-    SetZoomMode(SEC_ZOOMNORMAL); //SECZoomView
+    // Initialize simple zoom state
+    m_zoomLevel = 1.0;
+    m_zoomMin = 0.02; m_zoomMax = 22.0;
+    m_zoomMode = 0; // NORMAL
     m_cvwMode = NORMAL;
     m_bCaptured = FALSE;
     m_hZoomInPointCursor  = AfxGetApp()->LoadCursor(IDC_ZOOMIN);
     m_hZoomOutPointCursor = AfxGetApp()->LoadCursor(IDC_ZOOMOUT);
     m_hZoomRectCursor     = AfxGetApp()->LoadCursor(IDC_ZOOMRECT);    
-    m_hZoomRectDragCursor = AfxGetApp()->LoadCursor(IDC_ZOOMRECTDRAG);    
+    m_hZoomRectDragCursor = AfxGetApp()->LoadCursor(IDC_ZOOMRECTDRAG);
+    
+    // Initialize navigation handler (Phase 5)
+    m_navigationHandler = std::make_unique<DigitMode::NavigationInputHandler>(&m_viewTransform);
+    
+    // Configure input router (Phase 5)
+    //m_inputRouter.SetNavigationHandler(m_navigationHandler.get());
 }
 
 CBaseImageView::~CBaseImageView()
@@ -47,10 +55,11 @@ CBaseImageView::~CBaseImageView()
     if (m_hZoomOutPointCursor) DestroyCursor(m_hZoomOutPointCursor);
     if (m_hZoomRectCursor)     DestroyCursor(m_hZoomRectCursor);
     if (m_hZoomRectDragCursor) DestroyCursor(m_hZoomRectDragCursor);
+   
 }
 
-//Преобразует координаты точки (point) из координат устройства в 
-//логические координаты 
+//РџСЂРµРѕР±СЂР°Р·СѓРµС‚ РєРѕРѕСЂРґРёРЅР°С‚С‹ С‚РѕС‡РєРё (point) РёР· РєРѕРѕСЂРґРёРЅР°С‚ СѓСЃС‚СЂРѕР№СЃС‚РІР° РІ 
+//Р»РѕРіРёС‡РµСЃРєРёРµ РєРѕРѕСЂРґРёРЅР°С‚С‹ 
 void CBaseImageView::ClientToDoc(CPoint& point)
 {
     CClientDC dc(this);
@@ -65,8 +74,8 @@ void CBaseImageView::ClientToDoc(CSize& size)
     dc.DPtoLP(&size);
 }
 
-//Преобразует координаты прямоуголька (rect) из координат устройства в 
-//логические координаты 
+//РџСЂРµРѕР±СЂР°Р·СѓРµС‚ РєРѕРѕСЂРґРёРЅР°С‚С‹ РїСЂСЏРјРѕСѓРіРѕР»СЊРєР° (rect) РёР· РєРѕРѕСЂРґРёРЅР°С‚ СѓСЃС‚СЂРѕР№СЃС‚РІР° РІ 
+//Р»РѕРіРёС‡РµСЃРєРёРµ РєРѕРѕСЂРґРёРЅР°С‚С‹ 
 void CBaseImageView::ClientToDoc(CRect& rect)
 {
     CClientDC dc(this);
@@ -76,8 +85,8 @@ void CBaseImageView::ClientToDoc(CRect& rect)
 //  ASSERT(rect.bottom <= rect.top);
 }
 
-//Преобразует координаты точки (point) из логических координат в  
-// координаты устройства
+//РџСЂРµРѕР±СЂР°Р·СѓРµС‚ РєРѕРѕСЂРґРёРЅР°С‚С‹ С‚РѕС‡РєРё (point) РёР· Р»РѕРіРёС‡РµСЃРєРёС… РєРѕРѕСЂРґРёРЅР°С‚ РІ  
+// РєРѕРѕСЂРґРёРЅР°С‚С‹ СѓСЃС‚СЂРѕР№СЃС‚РІР°
 void CBaseImageView::DocToClient(CPoint& point)
 {
     CClientDC dc(this);
@@ -92,8 +101,8 @@ void CBaseImageView::DocToClient(CSize& size)
     dc.LPtoDP(&size);
 }
 
-//Преобразует координаты прямоуголька (rect) из логических координат в  
-// координаты устройства
+//РџСЂРµРѕР±СЂР°Р·СѓРµС‚ РєРѕРѕСЂРґРёРЅР°С‚С‹ РїСЂСЏРјРѕСѓРіРѕР»СЊРЅРёРєР° (rect) РёР· Р»РѕРіРёС‡РµСЃРєРёС… РєРѕРѕСЂРґРёРЅР°С‚ РІ  
+// РєРѕРѕСЂРґРёРЅР°С‚С‹ СѓСЃС‚СЂРѕР№СЃС‚РІР°
 void CBaseImageView::DocToClient(CRect& rect)
 {
     CClientDC dc(this);
@@ -102,66 +111,67 @@ void CBaseImageView::DocToClient(CRect& rect)
     rect.NormalizeRect();
 }
 
-void CBaseImageView::GetZoomCoefficent(double& kZ)
-{
-    CRect clientR; GetClientRect(clientR);
-    CImageCtrls* pImCtrls = GetImageCtrls(this);
-    CRect rcDIB(pImCtrls->GetDIBRect());
-	double kZoom = GetZoomLevel();
-	kZ = kZoom;
-}
+// deprecated/eliminated - zoom state is now managed by m_zoomLevel, m_zoomMin, m_zoomMax, and ZoomIn/ZoomOut methods
+//void CBaseImageView::GetZoomCoefficent(double& kZ)
+//{
+//    CRect clientR; GetClientRect(clientR);
+//    CImageCtrls* pImCtrls = GetImageCtrls(this);
+//    CRect rcDIB(pImCtrls->GetDIBRect());
+//	double kZoom = GetZoomLevel();
+//	kZ = kZoom;
+//}
 
-CRect CBaseImageView::GetImageRegion(bool absReg/*false*/)
-{
-    CImageCtrls* pImCtrls = GetImageCtrls(this);
-    CRect rcDIB(pImCtrls->GetDIBRect());
-    if(rcDIB == CRect(0,0,0,0))
-        return rcDIB;
+//CRect CBaseImageView::GetImageRegion(bool absReg/*false*/)
+//{
+//    CImageCtrls* pImCtrls = GetImageCtrls(this);
+//    CRect rcDIB(pImCtrls->GetDIBRect());
+//    if(rcDIB == CRect(0,0,0,0))
+//        return rcDIB;
+//
+//    CRect clientR; GetClientRect(clientR);
+//  
+//    CRect rcDest;
+//    int scrW, scrH;
+//    scrW = GetScrollPos(SB_HORZ);
+//    scrH = GetScrollPos(SB_VERT);
+//    double kZ;  
+//    GetZoomCoefficent(kZ);
+//    rcDIB.right = rcDIB.left + (int)(rcDIB.Width()*kZ);
+//    rcDIB.bottom = rcDIB.top + (int)(rcDIB.Height()*kZ);
+//    if((rcDIB.Width() <= clientR.Width() && rcDIB.Height() <= clientR.Height())){
+//      rcDest.left = (clientR.Width() - rcDIB.Width())/2;
+//      rcDest.right = rcDest.left + rcDIB.Width();
+//      rcDest.top = (clientR.Height() - rcDIB.Height())/2;
+//      rcDest.bottom = rcDest.top + rcDIB.Height();
+//    }
+//    else if(rcDIB.Width() >= clientR.Width() && rcDIB.Height() >= clientR.Height()){
+//      rcDest.left = clientR.left;
+//      rcDest.top = clientR.top;
+//      rcDest.right = rcDest.left + rcDIB.Width();
+//      rcDest.bottom = rcDest.top + rcDIB.Height();
+//    }
+//    else if(rcDIB.Width() <= clientR.Width() && rcDIB.Height() >= clientR.Height()){
+//      rcDest.left = (clientR.Width() - rcDIB.Width())/2;
+//      rcDest.right = rcDest.left + rcDIB.Width();
+//      rcDest.top = clientR.top;
+//      rcDest.bottom = rcDest.top+rcDIB.Height();
+//    }
+//    else if(rcDIB.Width() >= clientR.Width() && rcDIB.Height() <= clientR.Height()){
+//      rcDest.left = clientR.left;
+//      rcDest.right = rcDest.left+rcDIB.Width();
+//      rcDest.top = (clientR.Height() - rcDIB.Height())/2;
+//      rcDest.bottom = rcDest.top + rcDIB.Height();
+//    }
+//    if(absReg){
+//        rcDest.left -= scrW;
+//        rcDest.right -= scrW;
+//        rcDest.top -= scrH;
+//        rcDest.bottom -= scrH;
+//    }
+//    return rcDest;
+//}
 
-    CRect clientR; GetClientRect(clientR);
-  
-    CRect rcDest;
-    int scrW, scrH;
-    scrW = GetScrollPos(SB_HORZ);
-    scrH = GetScrollPos(SB_VERT);
-    double kZ;  
-    GetZoomCoefficent(kZ);
-    rcDIB.right = rcDIB.left + (int)(rcDIB.Width()*kZ);
-    rcDIB.bottom = rcDIB.top + (int)(rcDIB.Height()*kZ);
-    if((rcDIB.Width() <= clientR.Width() && rcDIB.Height() <= clientR.Height())){
-      rcDest.left = (clientR.Width() - rcDIB.Width())/2;
-      rcDest.right = rcDest.left + rcDIB.Width();
-      rcDest.top = (clientR.Height() - rcDIB.Height())/2;
-      rcDest.bottom = rcDest.top + rcDIB.Height();
-    }
-    else if(rcDIB.Width() >= clientR.Width() && rcDIB.Height() >= clientR.Height()){
-      rcDest.left = clientR.left;
-      rcDest.top = clientR.top;
-      rcDest.right = rcDest.left + rcDIB.Width();
-      rcDest.bottom = rcDest.top + rcDIB.Height();
-    }
-    else if(rcDIB.Width() <= clientR.Width() && rcDIB.Height() >= clientR.Height()){
-      rcDest.left = (clientR.Width() - rcDIB.Width())/2;
-      rcDest.right = rcDest.left + rcDIB.Width();
-      rcDest.top = clientR.top;
-      rcDest.bottom = rcDest.top+rcDIB.Height();
-    }
-    else if(rcDIB.Width() >= clientR.Width() && rcDIB.Height() <= clientR.Height()){
-      rcDest.left = clientR.left;
-      rcDest.right = rcDest.left+rcDIB.Width();
-      rcDest.top = (clientR.Height() - rcDIB.Height())/2;
-      rcDest.bottom = rcDest.top + rcDIB.Height();
-    }
-    if(absReg){
-        rcDest.left -= scrW;
-        rcDest.right -= scrW;
-        rcDest.top -= scrH;
-        rcDest.bottom -= scrH;
-    }
-    return rcDest;
-}
-
-// Отрисовка изображения в контексте устройства CDC
+// РћС‚СЂРёСЃРѕРІРєР° РёР·РѕР±СЂР°Р¶РµРЅРёСЏ РІ РєРѕРЅС‚РµРєСЃС‚Рµ СѓСЃС‚СЂРѕР№СЃС‚РІР° CDC
 void CBaseImageView::DrawImage(CDC* pDC)
 {
     CImageCtrls* pImCtrls = GetImageCtrls(this);
@@ -212,132 +222,141 @@ void CBaseImageView::DrawBackGround(CDC* pDC)
 	pDC->FillRect(&clientRect, &CBrush(RGB(0,0,0)));
 	pDC->SelectClipRgn(NULL);
 }
-// Отрисовка границ в контексте устройства CDC
+
+// deprecated/eliminated - no more BoundCtrls
+// РћС‚СЂРёСЃРѕРІРєР° РіСЂР°РЅРёС† РІ РєРѕРЅС‚РµРєСЃС‚Рµ СѓСЃС‚СЂРѕР№СЃС‚РІР° CDC
 void CBaseImageView::DrawBounds(CDC* pDC)
 {
-    CBaseImageDoc* pDoc = (CBaseImageDoc*)GetDocument();
-    COLORREF Color = RGB(0,255,0);
-    CPen pen;
-    pen.CreatePen(PS_COSMETIC, 0, Color);
-    CPen* open = pDC->SelectObject(&pen);
+ //   CBaseImageDoc* pDoc = (CBaseImageDoc*)GetDocument();
+ //   COLORREF Color = RGB(0,255,0);
+ //   CPen pen;
+ //   pen.CreatePen(PS_COSMETIC, 0, Color);
+ //   CPen* open = pDC->SelectObject(&pen);
 
-	int xDIB, yDIB;
-	if(pDoc->imageCtrls.m_pDIB == 0){
-       xDIB = pDoc->imageCtrls.ImageSize.cx;
-       yDIB = pDoc->imageCtrls.ImageSize.cy;
-	}
-	else{
-       xDIB = pDoc->imageCtrls.m_pDIB->m_dwPadWidth;
-       yDIB = pDoc->imageCtrls.m_pDIB->m_dwHeight;
-	}
-	CRect Bound;
-	CArray<CPoint, CPoint> PlgPoints;
-	BOOL res;
-    int BoundType = pDoc->boundCtrls.ExtBoundType;
-	if(BoundType != -1){
-		res = pDoc->boundCtrls.GetExtRealBound(BoundType, xDIB, yDIB, Bound, PlgPoints);
-		if(res){
-			if(BoundType == BOUND_ROUND || BoundType == BOUND_ELLIPSE){
-				pDC->Arc(Bound, CPoint(Bound.right, Bound.CenterPoint().y), CPoint(Bound.CenterPoint().x, Bound.right));
-				pDC->Arc(Bound, CPoint(Bound.CenterPoint().x, Bound.right), CPoint(Bound.right, Bound.CenterPoint().y));
-			}
-			else if(BoundType == BOUND_RECT){
-				pDC->MoveTo(Bound.left, Bound.top);
-				pDC->LineTo(Bound.right, Bound.top);
-				pDC->LineTo(Bound.right, Bound.bottom);
-				pDC->LineTo(Bound.left, Bound.bottom);
-				pDC->LineTo(Bound.left, Bound.top);
-			}
-			else{
-				for(int i=0; i < PlgPoints.GetSize(); i++){
-					if(i==0)pDC->MoveTo(PlgPoints[i]);
-					else pDC->LineTo(PlgPoints[i]);
-				}
-			}
-		}
-	}
+	//int xDIB, yDIB;
+	//if(pDoc->imageCtrls.m_pDIB == 0){
+ //      xDIB = pDoc->imageCtrls.ImageSize.cx;
+ //      yDIB = pDoc->imageCtrls.ImageSize.cy;
+	//}
+	//else{
+ //      xDIB = pDoc->imageCtrls.m_pDIB->m_dwPadWidth;
+ //      yDIB = pDoc->imageCtrls.m_pDIB->m_dwHeight;
+	//}
+	//CRect Bound;
+	//CArray<CPoint, CPoint> PlgPoints;
+	//BOOL res;
+ //   int BoundType = pDoc->boundCtrls.ExtBoundType;
+	//if(BoundType != -1){
+	//	res = pDoc->boundCtrls.GetExtRealBound(BoundType, xDIB, yDIB, Bound, PlgPoints);
+	//	if(res){
+	//		if(BoundType == BOUND_ROUND || BoundType == BOUND_ELLIPSE){
+	//			pDC->Arc(Bound, CPoint(Bound.right, Bound.CenterPoint().y), CPoint(Bound.CenterPoint().x, Bound.right));
+	//			pDC->Arc(Bound, CPoint(Bound.CenterPoint().x, Bound.right), CPoint(Bound.right, Bound.CenterPoint().y));
+	//		}
+	//		else if(BoundType == BOUND_RECT){
+	//			pDC->MoveTo(Bound.left, Bound.top);
+	//			pDC->LineTo(Bound.right, Bound.top);
+	//			pDC->LineTo(Bound.right, Bound.bottom);
+	//			pDC->LineTo(Bound.left, Bound.bottom);
+	//			pDC->LineTo(Bound.left, Bound.top);
+	//		}
+	//		else{
+	//			for(int i=0; i < PlgPoints.GetSize(); i++){
+	//				if(i==0)pDC->MoveTo(PlgPoints[i]);
+	//				else pDC->LineTo(PlgPoints[i]);
+	//			}
+	//		}
+	//	}
+	//}
 
-    BoundType = pDoc->boundCtrls.InsBoundType;
-	if(BoundType != -1){
-		int idx = 1;
-		res = pDoc->boundCtrls.GetInsRealBound(BoundType, xDIB, yDIB, idx, Bound, PlgPoints);
-		if(res){
-			if(BoundType == BOUND_ROUND || BoundType == BOUND_ELLIPSE){
-				pDC->Arc(Bound, CPoint(Bound.right, Bound.CenterPoint().y), CPoint(Bound.CenterPoint().x, Bound.right));
-				pDC->Arc(Bound, CPoint(Bound.CenterPoint().x, Bound.right), CPoint(Bound.right, Bound.CenterPoint().y));
-			}
-			else if(BoundType == BOUND_RECT){
-				pDC->MoveTo(Bound.left, Bound.top);
-				pDC->LineTo(Bound.right, Bound.top);
-				pDC->LineTo(Bound.right, Bound.bottom);
-				pDC->LineTo(Bound.left, Bound.bottom);
-				pDC->LineTo(Bound.left, Bound.top);
-			}
-			else{
-				while(res){
-					for(int i=0; i < PlgPoints.GetSize(); i++){
-						if(i==0)pDC->MoveTo(PlgPoints[i]);
-						else pDC->LineTo(PlgPoints[i]);
-					}
-					idx++;
-					res = pDoc->boundCtrls.GetInsRealBound(BoundType, xDIB, yDIB, idx, Bound, PlgPoints);
-				}
-			}
-		}
-	}
+ //   BoundType = pDoc->boundCtrls.InsBoundType;
+	//if(BoundType != -1){
+	//	int idx = 1;
+	//	res = pDoc->boundCtrls.GetInsRealBound(BoundType, xDIB, yDIB, idx, Bound, PlgPoints);
+	//	if(res){
+	//		if(BoundType == BOUND_ROUND || BoundType == BOUND_ELLIPSE){
+	//			pDC->Arc(Bound, CPoint(Bound.right, Bound.CenterPoint().y), CPoint(Bound.CenterPoint().x, Bound.right));
+	//			pDC->Arc(Bound, CPoint(Bound.CenterPoint().x, Bound.right), CPoint(Bound.right, Bound.CenterPoint().y));
+	//		}
+	//		else if(BoundType == BOUND_RECT){
+	//			pDC->MoveTo(Bound.left, Bound.top);
+	//		 pDC->LineTo(Bound.right, Bound.top);
+	//			pDC->LineTo(Bound.right, Bound.bottom);
+	//			pDC->LineTo(Bound.left, Bound.bottom);
+	//			pDC->LineTo(Bound.left, Bound.top);
+	//		}
+	//		else{
+	//			while(res){
+	//				for(int i=0; i < PlgPoints.GetSize(); i++){
+	//					if(i==0)pDC->MoveTo(PlgPoints[i]);
+	//					else pDC->LineTo(PlgPoints[i]);
+	//				}
+	//				idx++;
+	//				res = pDoc->boundCtrls.GetInsRealBound(BoundType, xDIB, yDIB, idx, Bound, PlgPoints);
+	//			}
+	//		}
+	//	}
+	//}
 
-    if(open){
-      CPen* pRetPen = pDC->SelectObject(open);
-      if(pRetPen) pRetPen->DeleteObject();
-    }
+ //   if(open){
+ //     CPen* pRetPen = pDC->SelectObject(open);
+ //     if(pRetPen) pRetPen->DeleteObject();
+ //   }
 }
 
-// Отрисовка границы  в процессе редактирования в контексте устройства CDC
-void CBaseImageView::DrawCurBound(CDC* pDC)
-{
-    COLORREF Color = RGB(0,255,255);
-    CPen pen;
-    pen.CreatePen(PS_COSMETIC, 0 , Color);
-    CPen* open = pDC->SelectObject(&pen);
+// deprecated/eliminated - no more BoundCtrls
+// РћС‚СЂРёСЃРѕРІРєР° РіСЂР°РЅРёС†С‹  РІ РїСЂРѕС†РµСЃСЃРµ СЂРµРґР°РєС‚РёСЂРѕРІР°РЅРёСЏ РІ РєРѕРЅС‚РµРєСЃС‚Рµ СѓСЃС‚СЂРѕР№СЃС‚РІР° CDC
+//void CBaseImageView::DrawCurBound(CDC* pDC)
+//{
+ //   COLORREF Color = RGB(0,255,255);
+ //   CPen pen;
+ //   pen.CreatePen(PS_COSMETIC, 0 , Color);
+ //   CPen* open = pDC->SelectObject(&pen);
 
-    CControls* pCtrls = GetControls();
-    CBaseImageDoc* pDoc = (CBaseImageDoc*)GetDocument();
-    
-	if(pDoc->boundCtrls.IsCurArea()){
-        CRect dR(pDoc->boundCtrls.CurBound);
-        CRect wR;
-		wR.left = dR.left;
-		wR.right = dR.right;
-		wR.top = dR.top;
-		wR.bottom = dR.bottom;
-        wR.NormalizeRect();
-        if(pCtrls->CurTypeBound == BOUND_ROUND || pCtrls->CurTypeBound == BOUND_ELLIPSE){
-          pDC->Arc(wR, CPoint(wR.right, wR.CenterPoint().y), CPoint(wR.CenterPoint().x, wR.right));
-          pDC->Arc(wR, CPoint(wR.CenterPoint().x, wR.right), CPoint(wR.right, wR.CenterPoint().y));
-        }
-        else if(pCtrls->CurTypeBound == BOUND_RECT){
-			pDC->MoveTo(wR.left, wR.top);
-			pDC->LineTo(wR.right, wR.top);
-			pDC->LineTo(wR.right, wR.bottom);
-			pDC->LineTo(wR.left, wR.bottom);
-			pDC->LineTo(wR.left, wR.top);
-        }
-        else if(pCtrls->CurTypeBound == BOUND_POLYGON){
-			for(int i=0; i < pDoc->boundCtrls.CurPlg.GetSize(); i++){
-				if(i==0) pDC->MoveTo(pDoc->boundCtrls.CurPlg[i]);
-				else pDC->LineTo(pDoc->boundCtrls.CurPlg[i]);
-			}
-		}
-	}
-    if(open){
-      CPen* pRetPen = pDC->SelectObject(open);
-      if(pRetPen) pRetPen->DeleteObject();
-    }
-}
-// Отрисовка маркера установки границ
-// cP - центр маркера
-// zoomMark - коэфф увеличения изображения маркера
-// Color - цвет маркера
+ //   CControls* pCtrls = GetControls();
+ //   CBaseImageDoc* pDoc = (CBaseImageDoc*)GetDocument();
+ //   
+	//if(pDoc->boundCtrls.IsCurArea()){
+ //       CRect dR(pDoc->boundCtrls.CurBound);
+ //       CRect wR;
+	//	wR.left = dR.left;
+	//	wR.right = dR.right;
+	//	wR.top = dR.top;
+	//	wR.bottom = dR.bottom;
+ //       wR.NormalizeRect();
+ //       if(pCtrls->CurTypeBound == BOUND_ROUND || pCtrls->CurTypeBound == BOUND_ELLIPSE){
+ //         pDC->Arc(wR, CPoint(wR.right, wR.CenterPoint().y), CPoint(wR.CenterPoint().x, wR.right));
+ //         pDC->Arc(wR, CPoint(wR.CenterPoint().x, wR.right), CPoint(wR.right, wR.CenterPoint().y));
+ //       }
+ //       else if(pCtrls->CurTypeBound == BOUND_RECT){
+ //         pDC->Arc(wR, CPoint(wR.right, wR.CenterPoint().y), CPoint(wR.CenterPoint().x, wR.right));
+ //         pDC->Arc(wR, CPoint(wR.CenterPoint().x, wR.right), CPoint(wR.right, wR.CenterPoint().y));
+ //       }
+ //       else if(pCtrls->CurTypeBound == BOUND_RECT){
+	//		pDC->MoveTo(wR.left, wR.top);
+	//		pDC->LineTo(wR.right, wR.top);
+	//		pDC->LineTo(wR.right, wR.bottom);
+	//		pDC->LineTo(wR.left, wR.bottom);
+	//		pDC->LineTo(wR.left, wR.top);
+ //       }
+ //       else if(pCtrls->CurTypeBound == BOUND_POLYGON){
+	//		for(int i=0; i < pDoc->boundCtrls.CurPlg.GetSize(); i++){
+	//			if(i==0) pDC->MoveTo(pDoc->boundCtrls.CurPlg[i]);
+	//			else pDC->LineTo(pDoc->boundCtrls.CurPlg[i]);
+	//		}
+	//	}
+	//}
+ //   if(open){
+ //     CPen* pRetPen = pDC->SelectObject(open);
+ //     if(pRetPen) pRetPen->DeleteObject();
+ //   }
+//}
+
+// used for measure line endpoints
+// РћС‚СЂРёСЃРѕРІРєР° РјР°СЂРєРµСЂР° СѓСЃС‚Р°РЅРѕРІРєРё РіСЂР°РЅРёС†
+// cP - С†РµРЅС‚СЂ РјР°СЂРєРµСЂР°
+// zoomMark - РєРѕСЌС„С„ СѓРІРµР»РёС‡РµРЅРёСЏ РёР·РѕР±СЂР°Р¶РµРЅРёСЏ РјР°СЂРєРµСЂР°
+// Color - С†РІРµС‚ РјР°СЂРєРµСЂР°
 void CBaseImageView::DrawMarker(CDC* pDC, CPoint cP, double zoomMark, COLORREF Color)
 {
     CPen* open=NULL;
@@ -364,155 +383,166 @@ void CBaseImageView::DrawMarker(CDC* pDC, CPoint cP, double zoomMark, COLORREF C
       if(pRetPen) pRetPen->DeleteObject();
     }
 }
-// Отрисовка точек, при задании границ точками в контексте CDC
-void CBaseImageView::DrawCustomDots(CDC* pDC)
-{
-	CBaseImageDoc* pDoc = (CBaseImageDoc*) GetDocument();
-    COLORREF Color = InvColor;
-    CBrush br(Color);
-    CPen pen;
-    pen.CreatePen(PS_COSMETIC, 0, Color);
-    CPen* open = pDC->SelectObject(&pen);
-    int orop = pDC->SetROP2(R2_XORPEN);
-      
-    for(int i=0; i < pDoc->boundCtrls.CustomDots.GetSize(); i++){
-       CPoint Mr(pDoc->boundCtrls.CustomDots[i]);
-       DrawMarker(pDC, Mr);
-    }
-	
-    pDC->SetROP2(orop);
-    CPen* retopen = pDC->SelectObject(open);
-    if(retopen) retopen->DeleteObject();
-}
-// Установка одной из точек задания границ
-//point - логические координаты точки
-void CBaseImageView::SetCustomDot(CPoint point)
-{
-	CControls* pCtrls = GetControls();
-	CBaseImageDoc* pDoc = (CBaseImageDoc*) GetDocument();
-    if(pCtrls->EnableCustomDots){
-        pDoc->boundCtrls.CustomDot = point;
-        if(pDoc->boundCtrls.RemoveCustomDot(pDoc->boundCtrls.CustomDot)){
-            SetCapture();
-        }
-        else{
-            CImageCtrls* pImCtrls = GetImageCtrls(this);
-            CBoundCtrls* pBCtrls = GetBoundCtrls(this);
-            pDoc->boundCtrls.AddCustomDot(pDoc->boundCtrls.CustomDot);
-			if(pDoc->boundCtrls.CustomDots.GetSize()==1)
-              pDoc->boundCtrls.SetCurBound(pCtrls->CurTypeBound);
-			else
-              pDoc->boundCtrls.SetCurBound(pCtrls->CurTypeBound);
-            Invalidate(FALSE);
-        }
-    }
-}
-// Перетаскивание точек задания границ
-// point - новое положение точки
-void CBaseImageView::DragCustomDot(CPoint point, bool ReDraw/*true*/)
-{
-   if(GetCapture() != this)
-      return;
 
-  CBaseImageDoc* pDoc = (CBaseImageDoc*) GetDocument();
-  CControls* pCtrls = GetControls();
-  if(pCtrls->EnableCustomDots){
-      CPen penLine;
-      COLORREF Color = InvColor;
-      penLine.CreatePen(PS_COSMETIC, 0, Color);
+// deprecated/eliminated - no more BoundCtrls
+// РћС‚СЂРёСЃРѕРІРєР° С‚РѕС‡РµРє, РїСЂРё Р·Р°РґР°РЅРёРё РіСЂР°РЅРёС† С‚РѕС‡РєР°РјРё РІ РєРѕРЅС‚РµРєСЃС‚Рµ CDC
+//void CBaseImageView::DrawCustomDots(CDC* pDC)
+//{
+	//CBaseImageDoc* pDoc = (CBaseImageDoc*) GetDocument();
+ //   COLORREF Color = InvColor;
+ //   CBrush br(Color);
+ //   CPen pen;
+ //   pen.CreatePen(PS_COSMETIC, 0, Color);
+ //   CPen* open = pDC->SelectObject(&pen);
+ //   int orop = pDC->SetROP2(R2_XORPEN);
+ //     
+ //   for(int i=0; i < pDoc->boundCtrls.CustomDots.GetSize(); i++){
+ //      CPoint Mr(pDoc->boundCtrls.CustomDots[i]);
+ //      DrawMarker(pDC, Mr);
+ //   }
+	//
+ //   pDC->SetROP2(orop);
+ //   CPen* retopen = pDC->SelectObject(open);
+ //   if(retopen) retopen->DeleteObject();
+//}
 
-      CDC* dc = GetDC();
-      OnPrepareDC(dc);
-      CPen *pOld = dc->SelectObject(&penLine);
-      int orop = dc->SetROP2(R2_XORPEN);
-      DrawMarker(dc, pDoc->boundCtrls.CustomDot);
-      pDoc->boundCtrls.CustomDot = point;
-      DrawMarker(dc, pDoc->boundCtrls.CustomDot);
+// deprecated/eliminated: command-based workflow
+// РЈСЃС‚Р°РЅРѕРІРєР° РѕРґРЅРѕР№ РёР· С‚РѕС‡РµРє Р·Р°РґР°РЅРёСЏ РіСЂР°РЅРёС†
+//point - Р»РѕРіРёС‡РµСЃРєРёРµ РєРѕРѕСЂРґРёРЅР°С‚С‹ С‚РѕС‡РєРё
+//void CBaseImageView::SetCustomDot(CPoint point)
+//{
+	//CControls* pCtrls = GetControls();
+	//CBaseImageDoc* pDoc = (CBaseImageDoc*) GetDocument();
+ //   if(pCtrls->EnableCustomDots){
+ //       pDoc->boundCtrls.CustomDot = point;
+ //       if(pDoc->boundCtrls.RemoveCustomDot(pDoc->boundCtrls.CustomDot)){
+ //           SetCapture();
+ //       }
+ //       else{
+ //           CImageCtrls* pImCtrls = GetImageCtrls(this);
+ //           CBoundCtrls* pBCtrls = GetBoundCtrls(this);
+ //           pDoc->boundCtrls.AddCustomDot(pDoc->boundCtrls.CustomDot);
+	//		if(pDoc->boundCtrls.CustomDots.GetSize()==1)
+ //             pDoc->boundCtrls.SetCurBound(pCtrls->CurTypeBound);
+	//		else
+ //             pDoc->boundCtrls.SetCurBound(pCtrls->CurTypeBound);
+ //           Invalidate(FALSE);
+ //       }
+ //   }
+//}
 
-      dc->SetROP2(orop);
-      CPen* pRetPen = dc->SelectObject(pOld);
-      if(pRetPen) pRetPen->DeleteObject();
-      ReleaseDC(dc);
-  }
-}
+// deprecated/eliminated: command-based workflow
+// РџРµСЂРµС‚Р°СЃРєРёРІР°РЅРёРµ С‚РѕС‡РµРє Р·Р°РґР°РЅРёСЏ РіСЂР°РЅРёС†
+// point - РЅРѕРІРѕРµ РїРѕР»РѕР¶РµРЅРёРµ С‚РѕС‡РєРё
+//void CBaseImageView::DragCustomDot(CPoint point, bool ReDraw/*true*/)
+//{
+  // if(GetCapture() != this)
+  //    return;
 
-void CBaseImageView::DropCustomDot(CPoint point)
-{
-    CBoundCtrls* pBCtrls =  GetBoundCtrls(this);
-	CControls* pCtrls = GetControls();
-    ReleaseCapture();
-    if(pCtrls->EnableCustomDots){
-        pBCtrls->CustomDot = point;
-        pBCtrls->AddCustomDot(pBCtrls->CustomDot);
-        pBCtrls->SetCurBound(pCtrls->CurTypeBound);
-        Invalidate(FALSE);
-    }
-}
+  //CBaseImageDoc* pDoc = (CBaseImageDoc*) GetDocument();
+  //CControls* pCtrls = GetControls();
+  //if(pCtrls->EnableCustomDots){
+  //    CPen penLine;
+  //    COLORREF Color = InvColor;
+  //    penLine.CreatePen(PS_COSMETIC, 0, Color);
 
+  //    CDC* dc = GetDC();
+  //    OnPrepareDC(dc);
+  //    CPen *pOld = dc->SelectObject(&penLine);
+  //    int orop = dc->SetROP2(R2_XORPEN);
+  //    DrawMarker(dc, pDoc->boundCtrls.CustomDot);
+  //    pDoc->boundCtrls.CustomDot = point;
+  //    DrawMarker(dc, pDoc->boundCtrls.CustomDot);
+
+  //    dc->SetROP2(orop);
+  //    CPen* pRetPen = dc->SelectObject(pOld);
+  //    if(pRetPen) pRetPen->DeleteObject();
+  //    ReleaseDC(dc);
+  //}
+//}
+
+// deprecated/eliminated: command-based workflow
+//void CBaseImageView::DropCustomDot(CPoint point)
+//{
+//    CBoundCtrls* pBCtrls =  GetBoundCtrls(this);
+//	CControls* pCtrls = GetControls();
+//    ReleaseCapture();
+//    if(pCtrls->EnableCustomDots){
+//        pBCtrls->CustomDot = point;
+//        pBCtrls->AddCustomDot(pBCtrls->CustomDot);
+//        pBCtrls->SetCurBound(pCtrls->CurTypeBound);
+//        Invalidate(FALSE);
+//    }
+//}
+
+
+// deprecated/eliminated: command-based workflow
 // returns logical coords of center of handle
-CPoint CBaseImageView::GetHandle(int nHandle)
-{
-    ASSERT_VALID(this);
-    int x, y, xCenter, yCenter;
+//CPoint CBaseImageView::GetHandle(int nHandle)
+//{
+ //   ASSERT_VALID(this);
+ //   int x, y, xCenter, yCenter;
 
-    // this gets the center regardless of left/right and top/bottom ordering
-    CBoundCtrls* pBCtrls =  GetBoundCtrls(this);
-    CBaseImageDoc* pDoc = (CBaseImageDoc*)GetDocument();
-    CRect m_rect;
-	pDoc->Tracker.GetBoundRect(m_rect);
-    xCenter = m_rect.left + m_rect.Width() / 2;
-    yCenter = m_rect.top + m_rect.Height() / 2;
+ //   // this gets the center regardless of left/right and top/bottom ordering
+ //   CBoundCtrls* pBCtrls =  GetBoundCtrls(this);
+ //   CBaseImageDoc* pDoc = (CBaseImageDoc*)GetDocument();
+ //   CRect m_rect;
+	//pDoc->Tracker.GetBoundRect(m_rect);
+ //   xCenter = m_rect.left + m_rect.Width() / 2;
+ //   yCenter = m_rect.top + m_rect.Height() / 2;
 
-    switch (nHandle)
-    {
-    default:
-        ASSERT(FALSE);
+ //   switch (nHandle)
+ //   {
+ //   default:
+ //       ASSERT(FALSE);
 
-    case 1:
-        x = m_rect.left;
-        y = m_rect.top;
-        break;
+ //   case 1:
+ //       x = m_rect.left;
+ //       y = m_rect.top;
+ //       break;
 
-    case 2:
-        x = xCenter;
-        y = m_rect.top;
-        break;
+ //   case 2:
+ //       x = xCenter;
+ //       y = m_rect.top;
+ //       break;
 
-    case 3:
-        x = m_rect.right;
-        y = m_rect.top;
-        break;
+ //   case 3:
+ //       x = m_rect.right;
+ //       y = m_rect.top;
+ //       break;
 
-    case 4:
-        x = m_rect.right;
-        y = yCenter;
-        break;
+ //   case 4:
+ //       x = m_rect.right;
+ //       y = yCenter;
+ //       break;
 
-    case 5:
-        x = m_rect.right;
-        y = m_rect.bottom;
-        break;
+ //   case 5:
+ //       x = m_rect.right;
+ //       y = m_rect.bottom;
+ //       break;
 
-    case 6:
-        x = xCenter;
-        y = m_rect.bottom;
-        break;
+ //   case 6:
+ //       x = xCenter;
+ //       y = m_rect.bottom;
+ //       break;
 
-    case 7:
-        x = m_rect.left;
-        y = m_rect.bottom;
-        break;
+ //   case 7:
+ //       x = m_rect.left;
+ //       y = m_rect.bottom;
+ //       break;
 
-    case 8:
-        x = m_rect.left;
-        y = yCenter;
-        break;
-    }
+ //   case 8:
+ //       x = m_rect.left;
+ //       y = yCenter;
+ //       break;
+ //   }
 
-    return CPoint(x, y);
-}
+ //   return CPoint(x, y);
 
-BEGIN_MESSAGE_MAP(CBaseImageView, SECZoomView)
+//    return { 0,0 };
+//}
+
+BEGIN_MESSAGE_MAP(CBaseImageView, CScrollView)
 	//{{AFX_MSG_MAP(CBaseImageView)
     ON_COMMAND(IDD_CLONE, OnCloneDoc)
     ON_COMMAND(IDD_COPY, OnCopy)
@@ -528,28 +558,38 @@ BEGIN_MESSAGE_MAP(CBaseImageView, SECZoomView)
     ON_COMMAND(IDD_SAVE_SCENARIO, OnSaveScn)
     ON_UPDATE_COMMAND_UI(IDD_OPEN_SCENARIO, OnUpdateLoadScn)
     ON_UPDATE_COMMAND_UI(IDD_SAVE_SCENARIO, OnUpdateSaveScn)
-    ON_COMMAND(IDD_BOUND_APPLY, OnApplyBound)
-    ON_COMMAND(IDD_BOUND_CURREMOVE, OnRemoveCurBound)
-    ON_COMMAND(IDD_BOUND_LASTREMOVE, OnRemoveLastBound)
-    ON_COMMAND(IDD_BOUND_ALLREMOVE, OnRemoveAllBound)
-    ON_COMMAND(IDD_BOUND_SETDOTS, OnSetupDotsBound)
-    ON_COMMAND(IDD_BOUND_SETRECT, OnSetupRectBound)
-    ON_COMMAND(IDD_BOUND_SCRROUND, OnScrRoundBound)
-    ON_COMMAND(IDD_BOUND_SCRELLIPSE, OnScrEllipseBound)
-    ON_COMMAND(IDD_BOUND_SCRRECT, OnScrRectBound)
-    ON_COMMAND(IDD_BOUND_SCRPLG, OnScrPlgBound)
+    //ON_COMMAND(IDD_BOUND_APPLY, OnApplyBound)
+    //ON_COMMAND(IDD_BOUND_CURREMOVE, OnRemoveCurBound)
+    //ON_COMMAND(IDD_BOUND_LASTREMOVE, OnRemoveLastBound)
+    //ON_COMMAND(IDD_BOUND_ALLREMOVE, OnRemoveAllBound)
+    //ON_COMMAND(IDD_BOUND_SETDOTS, OnSetupDotsBound)
+    //ON_COMMAND(IDD_BOUND_SETRECT, OnSetupRectBound)
+    //ON_COMMAND(IDD_BOUND_SCRROUND, OnScrRoundBound)
+    //ON_COMMAND(IDD_BOUND_SCRELLIPSE, OnScrEllipseBound)
+    //ON_COMMAND(IDD_BOUND_SCRRECT, OnScrRectBound)
+    //ON_COMMAND(IDD_BOUND_SCRPLG, OnScrPlgBound)
     ON_WM_ERASEBKGND()
 	ON_WM_HSCROLL()
 	ON_WM_VSCROLL()
 	ON_WM_SETFOCUS()
 	ON_WM_CONTEXTMENU()
+	// ===== Phase 5: Input Routing (CAD-Grade Architecture) =====
+	ON_WM_LBUTTONDOWN()
+	ON_WM_LBUTTONUP()
+	ON_WM_RBUTTONDOWN()
+	ON_WM_RBUTTONUP()
+	ON_WM_MOUSEMOVE()
+	ON_WM_MOUSEWHEEL()
+	ON_WM_KEYDOWN()
+	ON_WM_KEYUP()
+	ON_WM_KILLFOCUS()
 	//}}AFX_MSG_MAP
 END_MESSAGE_MAP()
 
 /////////////////////////////////////////////////////////////////////////////
 // CBaseImageView drawing
 
-// Смотри Microsoft Visual C++ документацию
+// РЎРјРѕС‚СЂРё Microsoft Visual C++ РґРѕРєСѓРјРµРЅС‚Р°С†РёСЋ
 void CBaseImageView::OnInitialUpdate()
 {
     SetZoomMinMax(0.02f,22.0f);
@@ -559,7 +599,7 @@ void CBaseImageView::OnInitialUpdate()
     SetScrollSizes(MM_TEXT, sizeDoc);    
 }
 
-// Смотри Microsoft Visual C++ документацию
+// РЎРјРѕС‚СЂРё Microsoft Visual C++ РґРѕРєСѓРјРµРЅС‚Р°С†РёСЋ
 void CBaseImageView::OnDraw(CDC* pDC)
 {
 	CDocument* pDoc = GetDocument();
@@ -569,56 +609,263 @@ void CBaseImageView::OnDraw(CDC* pDC)
 /////////////////////////////////////////////////////////////////////////////
 // CBaseImageView diagnostics
 
-// Смотри Microsoft Visual C++ документацию
+// РЎРјРѕС‚СЂРё Microsoft Visual C++ РґРѕРєСѓРјРµРЅС‚Р°С†РёСЋ
 #ifdef _DEBUG
 void CBaseImageView::AssertValid() const
 {
-	SECZoomView::AssertValid();
+    CScrollView::AssertValid();
 }
 
 void CBaseImageView::Dump(CDumpContext& dc) const
 {
-	SECZoomView::Dump(dc);
+    CScrollView::Dump(dc);
 }
 #endif //_DEBUG
 
 /////////////////////////////////////////////////////////////////////////////
 // CBaseImageView message handlers
-// Смотри Microsoft Visual C++ документацию
+// РЎРјРѕС‚СЂРё Microsoft Visual C++ РґРѕРєСѓРјРµРЅС‚Р°С†РёСЋ
 BOOL CBaseImageView::OnEraseBkgnd(CDC* pDC) 
 {
     return TRUE;
 }
 
-// Смотри Microsoft Visual C++ документацию
+// РЎРјРѕС‚СЂРё Microsoft Visual C++ РґРѕРєСѓРјРµРЅС‚Р°С†РёСЋ
 void CBaseImageView::OnHScroll(UINT nSBCode, UINT nPos, CScrollBar* pScrollBar) 
 {
-	SECZoomView::OnHScroll(nSBCode, nPos, pScrollBar);
+    CScrollView::OnHScroll(nSBCode, nPos, pScrollBar);
 }
 
-// Смотри Microsoft Visual C++ документацию
+// РЎРјРѕС‚СЂРё Microsoft Visual C++ РґРѕРєСѓРјРµРЅС‚Р°С†РёСЏ
 void CBaseImageView::OnVScroll(UINT nSBCode, UINT nPos, CScrollBar* pScrollBar) 
 {
-	SECZoomView::OnVScroll(nSBCode, nPos, pScrollBar);
+    CScrollView::OnVScroll(nSBCode, nPos, pScrollBar);
 }
 
-// Смотри Microsoft Visual C++ документацию
+// РЎРјРѕС‚СЂРё Microsoft Visual C++ РґРѕРєСѓРјРµРЅС‚Р°С†РёСЏ
 void CBaseImageView::OnActivateView(BOOL bActivate, CView* pActivateView, CView* pDeactiveView) 
 {
-	SECZoomView::OnActivateView(bActivate, pActivateView, pDeactiveView);
+    CScrollView::OnActivateView(bActivate, pActivateView, pDeactiveView);
 }
 
-// Смотри Microsoft Visual C++ документацию
+// РЎРјРѕС‚СЂРё Microsoft Visual C++ РґРѕРєСѓРјРµРЅС‚Р°С†РёСЏ
 void CBaseImageView::OnSetFocus(CWnd* pOldWnd) 
 {
-	SECZoomView::OnSetFocus(pOldWnd);
-	// TODO: Add your message handler code here
+    CScrollView::OnSetFocus(pOldWnd);
+    // TODO: Add your message handler code here
 }
 
-// Загрузка файла сценария из файла
+void CBaseImageView::OnLButtonDown(UINT nFlags, CPoint point)
+{
+    SetCapture();
+    m_bCaptured = TRUE;
+    
+    // Priority 1: Navigation (pan/zoom) - handled FIRST
+    if (m_navigationHandler && m_navigationHandler->OnMouseDown(nFlags, point)) {
+        Invalidate(FALSE);
+        CScrollView::OnLButtonDown(nFlags, point);
+        return;  // в†ђ Navigation consumed it, stop here
+    }
+    
+    // Priority 2: Tools (bounds, fringe) via InteractionManager
+    if (m_interactionManager.OnMouseDown(nFlags, point)) {
+        Invalidate(FALSE);
+        CScrollView::OnLButtonDown(nFlags, point);
+        return;  // в†ђ InteractionManager consumed it
+    }
+    
+    // Priority 3: Fallback to InputRouter (legacy handlers)
+    //m_inputRouter.OnMouseDown(nFlags, point);
+    Invalidate(FALSE);
+    CScrollView::OnLButtonDown(nFlags, point);
+}
+
+void CBaseImageView::OnLButtonUp(UINT nFlags, CPoint point)
+{
+    // Priority 1: Navigation
+    if (m_navigationHandler && m_navigationHandler->OnMouseUp(nFlags, point)) {
+        if (m_bCaptured && GetCapture() == this) {
+            ReleaseCapture();
+        }
+        m_bCaptured = FALSE;
+        Invalidate(FALSE);
+        CScrollView::OnLButtonUp(nFlags, point);
+        return;
+    }
+    
+    // Priority 2: InteractionManager
+    if (m_interactionManager.OnMouseUp(nFlags, point)) {
+        if (m_bCaptured && GetCapture() == this) {
+            ReleaseCapture();
+        }
+        m_bCaptured = FALSE;
+        Invalidate(FALSE);
+        CScrollView::OnLButtonUp(nFlags, point);
+        return;
+    }
+    
+    // Priority 3: Fallback to InputRouter
+    //m_inputRouter.OnMouseUp(nFlags, point);
+    if (m_bCaptured && GetCapture() == this) {
+        ReleaseCapture();
+    }
+    m_bCaptured = FALSE;
+    Invalidate(FALSE);
+    CScrollView::OnLButtonUp(nFlags, point);
+}
+
+void CBaseImageView::OnRButtonDown(UINT nFlags, CPoint point)
+{
+    // Navigation first
+    if (m_navigationHandler && m_navigationHandler->OnMouseDown(nFlags, point)) {
+        Invalidate(FALSE);
+        CScrollView::OnRButtonDown(nFlags, point);
+        return;
+    }
+    
+    // Then InteractionManager
+    if (m_interactionManager.OnMouseDown(nFlags, point)) {
+        Invalidate(FALSE);
+        CScrollView::OnRButtonDown(nFlags, point);
+        return;
+    }
+    
+    // Fallback
+    //m_inputRouter.OnMouseDown(nFlags, point);
+    Invalidate(FALSE);
+    CScrollView::OnRButtonDown(nFlags, point);
+}
+
+void CBaseImageView::OnRButtonUp(UINT nFlags, CPoint point)
+{
+    // Navigation first
+    if (m_navigationHandler && m_navigationHandler->OnMouseUp(nFlags, point)) {
+        Invalidate(FALSE);
+        CScrollView::OnRButtonUp(nFlags, point);
+        return;
+    }
+    
+    // Then InteractionManager
+    if (m_interactionManager.OnMouseUp(nFlags, point)) {
+        Invalidate(FALSE);
+        CScrollView::OnRButtonUp(nFlags, point);
+        return;
+    }
+    
+    // Fallback
+    //m_inputRouter.OnMouseUp(nFlags, point);
+    Invalidate(FALSE);
+    CScrollView::OnRButtonUp(nFlags, point);
+}
+
+void CBaseImageView::OnMouseMove(UINT nFlags, CPoint point)
+{
+    m_CursorPos = point;
+    bool consumed = false;
+    
+    // Priority 1: Navigation
+    if (m_navigationHandler) {
+        consumed = m_navigationHandler->OnMouseMove(nFlags, point);
+    }
+    
+    // Priority 2: InteractionManager (if navigation didn't consume)
+    if (!consumed) {
+        consumed = m_interactionManager.OnMouseMove(nFlags, point);
+    }
+    
+    // Priority 3: InputRouter fallback
+    //if (!consumed) {
+    //    consumed = m_inputRouter.OnMouseMove(nFlags, point);
+    //}
+    
+    // Update tooltip from InteractionManager (after all event routing)
+    auto viewState = m_interactionManager.GetViewState();
+    if (!viewState.tooltip.IsEmpty()) {
+        UpdateTooltip(viewState.tooltip);
+    } else {
+        UpdateTooltip(_T(""));  // Clear tooltip
+    }
+    
+    if (consumed || m_bCaptured) {
+        Invalidate(FALSE);
+    }
+    CScrollView::OnMouseMove(nFlags, point);
+}
+
+BOOL CBaseImageView::OnMouseWheel(UINT nFlags, short zDelta, CPoint pt)
+{
+    // pt comes in SCREEN coordinates - convert to client
+    ScreenToClient(&pt);
+
+    // Priority 1: Navigation
+    if (m_navigationHandler && m_navigationHandler->OnMouseWheel(nFlags, zDelta, pt)) {
+        Invalidate(FALSE);
+        return TRUE;
+    }
+
+    // Priority 2: InteractionManager
+    if (m_interactionManager.OnMouseWheel(nFlags, zDelta, pt)) {
+        Invalidate(FALSE);
+        return TRUE;
+    }
+
+    //// Priority 3: InputRouter fallback
+    //if (m_inputRouter.OnMouseWheel(nFlags, zDelta, pt)) {
+    //    Invalidate(FALSE);
+    //    return TRUE;
+    //}
+
+    return CScrollView::OnMouseWheel(nFlags, zDelta, pt);
+}
+
+void CBaseImageView::OnKeyDown(UINT nChar, UINT nRepCnt, UINT nFlags)
+{
+    // Priority 1: Navigation
+    if (m_navigationHandler && m_navigationHandler->OnKeyDown(nChar)) {
+        Invalidate(FALSE);
+        return;
+    }
+
+    // Priority 2: InteractionManager
+    if (m_interactionManager.OnKeyDown(nChar)) {
+        Invalidate(FALSE);
+        return;
+    }
+
+    //// Priority 3: InputRouter fallback
+    //if (m_inputRouter.OnKeyDown(nChar)) {
+    //    Invalidate(FALSE);
+    //    return;
+    //}
+
+    CScrollView::OnKeyDown(nChar, nRepCnt, nFlags);
+}
+
+void CBaseImageView::OnKeyUp(UINT nChar, UINT nRepCnt, UINT nFlags)
+{
+    //if (m_inputRouter.OnKeyUp(nChar)) {
+    //    Invalidate(FALSE);
+    //    return;
+    //}
+
+    CScrollView::OnKeyUp(nChar, nRepCnt, nFlags);
+}
+
+void CBaseImageView::OnKillFocus(CWnd* pNewWnd)
+{
+    CScrollView::OnKillFocus(pNewWnd);
+    //m_inputRouter.Cancel();
+    if (m_bCaptured && GetCapture() == this) {
+        ReleaseCapture();
+    }
+    m_bCaptured = FALSE;
+    Invalidate(FALSE);
+}
+
+// Р—Р°РіСЂСѓР·РєР° С„Р°Р№Р»Р° СЃС†РµРЅР°СЂРёСЏ РёР· С„Р°Р№Р»Р°
 void CBaseImageView::OnLoadScn()
 {
-    LPCTSTR title = CRS("Открыть файл сценария", "Open scenario file");
+    LPCTSTR title = CRS("РћС‚РєСЂС‹С‚СЊ С„Р°Р№Р» СЃС†РµРЅР°СЂРёСЏ", "Open scenario file");
     CFileDialog fileDlg(TRUE);
     CString fIndex;
 
@@ -630,7 +877,7 @@ void CBaseImageView::OnLoadScn()
     LPCTSTR lan;
 	CString str;
     str.Empty();
-    lan = CRS("Файлы (*.scn)","Files (*.scn)");
+    lan = CRS("Р¤Р°Р№Р»С‹ (*.scn)","Files (*.scn)");
     str += lan; str += (TCHAR)NULL;
     str += "*.scn"; str += (TCHAR)NULL;
     fileDlg.m_ofn.lpstrFilter = LPCTSTR(str);
@@ -645,19 +892,19 @@ void CBaseImageView::OnLoadScn()
       fileDlg.m_ofn.lpstrInitialDir = NULL;
     if(fileDlg.DoModal() == IDOK){
       CString fName = fileDlg.GetFileName();
-//	  LoadScenario(LPCTSTR(fName));
+	  //LoadScenario(LPCTSTR(fName));
 	}
 }
 
-//Сохранение файла сценария
+//РЎРѕС…СЂР°РЅРµРЅРёРµ С„Р°Р№Р»Р° СЃС†РµРЅР°СЂРёСЏ
 void CBaseImageView::OnSaveScn()
 {
     CBaseImageDoc* pDoc = (CBaseImageDoc*)GetDocument();
-    LPCTSTR title = CRS("Сохранить файл сценария", "Save scenario file");
+    LPCTSTR title = CRS("РЎРѕС…СЂР°РЅРёС‚СЊ С„Р°Р№Р» СЃС†РµРЅР°СЂРёСЏ", "Save scenario file");
     CFileDialog fileDlg(FALSE);
     LPCTSTR lan;
 	CString str;
-    lan = CRS("Файлы (SCN)","Files (SCN)");
+    lan = CRS("Р¤Р°Р№Р»С‹ (SCN)","Files (SCN)");
     str += lan; str += (TCHAR)NULL;
     fileDlg.m_ofn.lpstrFilter = LPCTSTR(str);
     fileDlg.m_ofn.nFilterIndex = 1;
@@ -689,7 +936,7 @@ void CBaseImageView::OnSaveScn()
 void CBaseImageView::OnUpdateLoadScn(CCmdUI* pCmdUI)
 {
 }
-// регулировка состояния меню
+// СЂРµРіСѓР»РёСЂРѕРІРєР° СЃРѕСЃС‚РѕСЏРЅРёСЏ РјРµРЅСЋ
 void CBaseImageView::OnUpdateSaveScn(CCmdUI* pCmdUI)
 {
    CBaseImageDoc* pDoc = (CBaseImageDoc*)GetDocument();
@@ -715,13 +962,14 @@ void CBaseImageView::OnZoomOut()
 
 void CBaseImageView::OnZoomFit()
 {
-	m_zoomMode = SEC_ZOOMFIT;
-	ZoomFit();
-	m_zoomMode = SEC_ZOOMNORMAL;
+    // emulate zoom fit behavior using zoomLevel placeholder
+    m_zoomMode = 1; // fit
+    ZoomFit();
+    m_zoomMode = 0; // normal
 	Invalidate(FALSE);
 }
 
-// Копирование сценария обработки
+// РљРѕРїРёСЂРѕРІР°РЅРёРµ СЃС†РµРЅР°СЂРёСЏ РѕР±СЂР°Р±РѕС‚РєРё
 void CBaseImageView::OnCopyScn()
 {
    CControls* pCtrls = GetControls();
@@ -735,7 +983,7 @@ void CBaseImageView::OnCopyScn()
   }
 }
 
-// регулировка состояния меню
+// СЂРµРіСѓР»РёСЂРѕРІРєР° СЃРѕСЃС‚РѕСЏРЅРёСЏ РјРµРЅСЋ
 void CBaseImageView::OnUpdateCopyScn(CCmdUI* pCmdUI)
 {
    CBaseImageDoc* pDoc = (CBaseImageDoc*)GetDocument();
@@ -746,7 +994,7 @@ void CBaseImageView::OnUpdateCopyScn(CCmdUI* pCmdUI)
 	   key = TRUE;
    pCmdUI->Enable(key);
 }
-//Вставка сценария обработки
+//Р’СЃС‚Р°РІРєР° СЃС†РµРЅР°СЂРёСЏ РѕР±СЂР°Р±РѕС‚РєРё
 void CBaseImageView::OnPasteScn()
 {
     CImageCtrls* pImCtrls = GetImageCtrls(this);
@@ -763,7 +1011,7 @@ void CBaseImageView::OnPasteScn()
 	Invalidate(FALSE);
 }
 
-// регулировка состояния меню
+// СЂРµРіСѓР»РёСЂРѕРІРєР° СЃРѕСЃС‚РѕСЏРЅРёСЏ РјРµРЅСЋ
 void CBaseImageView::OnUpdatePasteScn(CCmdUI* pCmdUI)
 {
    CControls* pCtrls = GetControls();
@@ -774,19 +1022,19 @@ void CBaseImageView::OnUpdatePasteScn(CCmdUI* pCmdUI)
 	   key = TRUE;
    pCmdUI->Enable(key);
 }
-// Клонирование документа
+// РљР»РѕРЅРёСЂРѕРІР°РЅРёРµ РґРѕРєСѓРјРµРЅС‚Р°
 void CBaseImageView::OnCloneDoc()
 {
   CBaseImageDoc* pDoc = (CBaseImageDoc*)GetDocument();
   pDoc->CopyImage();
 }
 
-// Копирование документа в ClipBoard
+// РљРѕРїРёСЂРѕРІР°РЅРёРµ РґРѕРєСѓРјРµРЅС‚Р° РІ ClipBoard
 void CBaseImageView::OnCopy()
 {
   OnCopyClipboard();
 }
-// Копирование документа в ClipBoard
+// РљРѕРїРёСЂРѕРІР°РЅРёРµ РґРѕРєСѓРјРµРЅС‚Р° РІ ClipBoard
 void CBaseImageView::OnCopyClipboard()
 {
     // Clean clipboard of contents, and copy the DIB.
@@ -807,7 +1055,7 @@ void CBaseImageView::OnCopyClipboard()
     }
 }
 
-// Смотри Microsoft Visual C++ документацию
+// РЎРјРѕС‚СЂРё Microsoft Visual C++ РґРѕРєСѓРјРµРЅС‚Р°С†РёСЋ
 void CBaseImageView::OnContextMenu(CWnd* pWnd, CPoint point) 
 {
 	CControls* pCtrls = GetControls();
@@ -817,7 +1065,7 @@ void CBaseImageView::OnContextMenu(CWnd* pWnd, CPoint point)
 	  CreateDefaultMenu(point);
 }
 
-// Формирование меню по умолчанию
+// Р¤РѕСЂРјРёСЂРѕРІР°РЅРёРµ РјРµРЅСЋ РїРѕ СѓРјРѕР»С‡Р°РЅРёСЋ
 void CBaseImageView::CreateDefaultMenu(CPoint point)
 {
    CControls* pCtrls = GetControls();
@@ -830,61 +1078,52 @@ void CBaseImageView::CreateDefaultMenu(CPoint point)
    UINT CloneDocFlag;
    UINT CopyDocFlag;
    UINT CopyScnFlag;
-   UINT PastScnFlag;
+   CopyDocFlag = MF_STRING;
    CloneDocFlag = MF_STRING;
    CopyDocFlag = MF_STRING;
    CopyScnFlag = MF_STRING;
-   PastScnFlag = MF_STRING;
-   if(pDoc->Scenario.GetCount()==0)
-	   CopyScnFlag |= MF_GRAYED;
+   UINT PastScnFlag = MF_STRING;
    if(pCtrls->curScenario.GetCount()==0)
 	   PastScnFlag |= MF_GRAYED;
    
-   ItemText = CRS("Дубликат", "Clone");
-   Main.AppendMenu(CopyDocFlag, IDD_CLONE, ItemText);
-   ItemText = CRS("Копировать", "Copy");
+	   PastScnFlag |= MF_GRAYED;
+   
+   ItemText = CRS("Р”СѓР±Р»РёРєР°С‚", "Clone");
    Main.AppendMenu(CopyDocFlag, IDD_COPY, ItemText);
    Main.AppendMenu(MF_SEPARATOR);
 
-   ItemText = CRS("Копировать сценарий", "Copy scenario");
-   Main.AppendMenu(CopyScnFlag, IDD_COPY_SCENARIO, ItemText);
-   ItemText = CRS("Применить сценарий", "Past scenario");
+   Main.AppendMenu(MF_SEPARATOR);
+
+   ItemText = CRS("РџСЂРёРјРµРЅРёС‚СЊ СЃС†РµРЅР°СЂРёР№", "Past scenario");
    Main.AppendMenu(PastScnFlag, IDD_PAST_SCENARIO, ItemText);
 
-   Main.TrackPopupMenu(TPM_LEFTALIGN|TPM_RIGHTBUTTON,
-                              point.x, point.y, this, NULL);
+   Main.AppendMenu(PastScnFlag, IDD_PAST_SCENARIO, ItemText);
+
 }
 
-// Формирование меню в режиме установки границ 
+// Р¤РѕСЂРјРёСЂРѕРІР°РЅРёРµ РјРµРЅСЋ РІ СЂРµР¶РёРјРµ СѓСЃС‚Р°РЅРѕРІРєРё РіСЂР°РЅРёС† 
 void CBaseImageView::CreateBoundMenu(CPoint point)
 {
    CBaseImageDoc* pDoc = (CBaseImageDoc*)GetDocument();
-   CBoundCtrls* pBCtrls = GetBoundCtrls(this);
+   //CBoundCtrls* pBCtrls = GetBoundCtrls(this);
    CControls* pCtrls = GetControls();
    LPCTSTR ItemText;
    
    CMenu SetUpMenu;
-   SetUpMenu.CreatePopupMenu();
-   UINT SetDotFlag;
-   UINT SetRectFlag;
-   SetDotFlag = MF_STRING;
-   SetRectFlag = MF_STRING;
+   UINT SetRectFlag = MF_STRING;
+   UINT SetDotFlag = MF_STRING;
+   if(pCtrls->EnableCustomDots)
+      SetDotFlag |= MF_CHECKED;
    if(pCtrls->EnableCustomDots)
       SetDotFlag |= MF_CHECKED;
    else if(pCtrls->EnableTracker)
       SetRectFlag |= MF_CHECKED;
 
-   if(pDoc->Tracker.GetEnableState() || pBCtrls->CustomDots.GetSize()){
-      SetDotFlag |= MF_GRAYED;
-      SetRectFlag |= MF_GRAYED;
-   }
+   SetRectFlag |= MF_GRAYED;
 
-   if(pCtrls->CurTypeBound == BOUND_POLYGON)
-      SetRectFlag |= MF_GRAYED;
-
-   ItemText = CRS("Точки", "Dots");
+   ItemText = CRS("РўРѕС‡РєРё", "Dots");
    SetUpMenu.AppendMenu(SetDotFlag, IDD_BOUND_SETDOTS, ItemText);
-   ItemText = CRS("Контур", "Contour");
+   ItemText = CRS("РљРѕРЅС‚СѓСЂ", "Contour");
    SetUpMenu.AppendMenu(SetRectFlag, IDD_BOUND_SETRECT, ItemText);
 
    CMenu ScreenMenu;
@@ -909,13 +1148,13 @@ void CBaseImageView::CreateBoundMenu(CPoint point)
    if(pCtrls->EnableTracker)
       ScreenPlgFlag |= MF_GRAYED;
 
-   ItemText = CRS("Круг", "Round");
+   ItemText = CRS("РљСЂСѓРі", "Round");
    ScreenMenu.AppendMenu(ScreenRoundFlag, IDD_BOUND_SCRROUND, ItemText);
-   ItemText = CRS("Эллипс", "Ellpse");
+   ItemText = CRS("Р­Р»Р»РёРїСЃ", "Ellpse");
    ScreenMenu.AppendMenu(ScreenEllipseFlag, IDD_BOUND_SCRELLIPSE, ItemText);
-   ItemText = CRS("Прямоугольник", "Rectangle");
+   ItemText = CRS("РџСЂСЏРјРѕСѓРіРѕР»СЊРЅРёРє", "Rectangle");
    ScreenMenu.AppendMenu(ScreenRectFlag, IDD_BOUND_SCRRECT, ItemText);
-   ItemText = CRS("Полигон", "Polygon");
+   ItemText = CRS("РџРѕР»РёРіРѕРЅ", "Polygon");
    ScreenMenu.AppendMenu(ScreenPlgFlag, IDD_BOUND_SCRPLG, ItemText);
 
    CMenu Main;
@@ -934,261 +1173,279 @@ void CBaseImageView::CreateBoundMenu(CPoint point)
    RemoveCurFlag = MF_STRING;
    RemoveLastFlag = MF_STRING;
 
-   if(!pDoc->Tracker.GetEnableState() && pBCtrls->CustomDots.GetSize()==0){
-     ApplyFlag = MF_STRING|MF_GRAYED;
-     RemoveCurFlag = MF_STRING|MF_GRAYED;
-   }
-   else{
-     ApplyFlag = MF_STRING;
-     RemoveAllFlag = MF_STRING;
-     RemoveLastFlag = MF_STRING;
-   }
+    // TOD: redesign commands and menues
+   //if(!pDoc->Tracker.GetEnableState() && pBCtrls->CustomDots.GetSize()==0){
+   //  ApplyFlag = MF_STRING|MF_GRAYED;
+   //  RemoveCurFlag = MF_STRING|MF_GRAYED;
+   //}
+   //else{
+       ApplyFlag = MF_STRING;
+   //  RemoveAllFlag = MF_STRING;
+   //  RemoveLastFlag = MF_STRING;
+   //}
    
-   ItemText = CRS("Добавить", "Apply");
+   ItemText = CRS("Р”РѕР±Р°РІРёС‚СЊ", "Apply");
    Main.AppendMenu(ApplyFlag, IDD_BOUND_APPLY, ItemText);
 
-   ItemText = CRS("Отменить ", "Cancel");
+   ItemText = CRS("РћС‚РјРµРЅРёС‚СЊ ", "Cancel");
    Main.AppendMenu(RemoveCurFlag, IDD_BOUND_CURREMOVE, ItemText);
-   ItemText = CRS("Удалить последнюю границу", "Remove last bound");
+   ItemText = CRS("РЈРґР°Р»РёС‚СЊ РїРѕСЃР»РµРґРЅСЋСЋ РіСЂР°РЅРёС†Сѓ", "Remove last bound");
    Main.AppendMenu(RemoveLastFlag, IDD_BOUND_LASTREMOVE, ItemText);
-   ItemText = CRS("Удалить все границы", "Remove all bounds");
+   ItemText = CRS("РЈРґР°Р»РёС‚СЊ РІСЃРµ РіСЂР°РЅРёС†С‹", "Remove all bounds");
    Main.AppendMenu(RemoveAllFlag, IDD_BOUND_ALLREMOVE, ItemText);
    
-   ItemText = CRS("Тип установки", "Set up type");
+   ItemText = CRS("РўРёРї СѓСЃС‚Р°РЅРѕРІРєРё", "Apply type");
    Main.AppendMenu(SetTypeFlag, (UINT)SetUpMenu.m_hMenu, ItemText);
-   ItemText = CRS("Тип границы", "Bound type");
+   ItemText = CRS("РўРёРї РіСЂР°РЅРёС†С‹", "Bound type");
    Main.AppendMenu(ScreenFlag, (UINT)ScreenMenu.m_hMenu, ItemText);
 
    Main.TrackPopupMenu(TPM_LEFTALIGN|TPM_RIGHTBUTTON,
                               point.x, point.y, this, NULL);
 }
-//Принять редактируемую границу 
-void CBaseImageView::OnApplyBound()
-{
-   CBaseImageDoc* pDoc = (CBaseImageDoc*)GetDocument();
-   CBoundCtrls* pBCtrls = GetBoundCtrls(this);
-   CControls* pCtrls = GetControls();
-   CRect R;
-   if(pDoc->Tracker.GetEnableState() && pDoc->Tracker.GetBoundRect(R)){
-	   pBCtrls->CustomDots.SetSize(4);
-	   int W = R.Width()/2;
-	   int H = R.Height()/2;
-	   pBCtrls->CustomDots[0].x = R.left + W;
-	   pBCtrls->CustomDots[0].y = R.top;
-	   pBCtrls->CustomDots[1].x = R.right;
-	   pBCtrls->CustomDots[1].y = R.top + H;
-	   pBCtrls->CustomDots[2].x = R.left + W;
-	   pBCtrls->CustomDots[2].y = R.bottom;
-	   pBCtrls->CustomDots[3].x = R.left;
-	   pBCtrls->CustomDots[3].y = R.top + H;
-   }
-   if(pBCtrls->CustomDots.GetSize()){
-	   if(pCtrls->EnableOptions & I_BOUNDS_EXT)
-	      pBCtrls->AddBound(pCtrls->CurTypeBound, 1);
-	   else if(pCtrls->EnableOptions & I_BOUNDS_INS)
-	      pBCtrls->AddBound(pCtrls->CurTypeBound, 0);
-   }
-   pDoc->Tracker.SetEnableState(FALSE);
-   pBCtrls->RemoveCurBound();
-   pBCtrls->CustomDots.RemoveAll();
-   Invalidate(FALSE);
-}
-//Удалить последнюю границу
-void CBaseImageView::OnRemoveCurBound()
-{
-   CBaseImageDoc* pDoc = (CBaseImageDoc*)GetDocument();
-   CBoundCtrls* pBCtrls = GetBoundCtrls(this);
-	pBCtrls->CustomDots.RemoveAll();
-	pDoc->Tracker.SetEnableState(FALSE);
-    pBCtrls->RemoveCurBound();
-	Invalidate(FALSE);
-}
 
-void CBaseImageView::OnRemoveLastBound()
-{
-   CBaseImageDoc* pDoc = (CBaseImageDoc*)GetDocument();
-   CBoundCtrls* pBCtrls = GetBoundCtrls(this);
-	pBCtrls->CustomDots.RemoveAll();
-	pDoc->Tracker.SetEnableState(FALSE);
-    pBCtrls->RemoveLastBound();
-	Invalidate(FALSE);
-}
 
-// Удалить все границы
-void CBaseImageView::OnRemoveAllBound()
-{
-    CBaseImageDoc* pDoc = (CBaseImageDoc*)GetDocument();
-    CControls* pCtrls = GetControls();
-    CBoundCtrls* pBCtrls = GetBoundCtrls(this);
-	pDoc->Tracker.SetEnableState(FALSE);
-	pBCtrls->CustomDots.RemoveAll();
-	if(pCtrls->EnableOptions & I_BOUNDS_EXT)
-	   pBCtrls->RemoveAllBound();
-	else if(pCtrls->EnableOptions & I_BOUNDS_INS)
-	   pBCtrls->RemoveAllBound();
-    pBCtrls->RemoveCurBound();
-	pCtrls->EnableOptions &= ~I_BOUNDS_INS;
-	pCtrls->EnableOptions |= I_BOUNDS_EXT;
-	Invalidate(FALSE);
-}
+// deprecated/eliminated: no more BoundCtrls
+//РџСЂРёРЅСЏС‚СЊ СЂРµРґР°РєС‚РёСЂСѓРµРјСѓСЋ РіСЂР°РЅРёС†Сѓ 
+//void CBaseImageView::OnApplyBound()
+//{
+   //CBaseImageDoc* pDoc = (CBaseImageDoc*)GetDocument();
+   //CBoundCtrls* pBCtrls = GetBoundCtrls(this);
+   //CControls* pCtrls = GetControls();
+   //CRect R;
+   //if(pDoc->Tracker.GetEnableState() && pDoc->Tracker.GetBoundRect(R)){
+	  // pBCtrls->CustomDots.SetSize(4);
+	  // int W = R.Width()/2;
+	  // int H = R.Height()/2;
+	  // pBCtrls->CustomDots[0].x = R.left + W;
+	  // pBCtrls->CustomDots[0].y = R.top;
+	  // pBCtrls->CustomDots[1].x = R.right;
+	  // pBCtrls->CustomDots[1].y = R.top + H;
+	  // pBCtrls->CustomDots[2].x = R.left + W;
+	  // pBCtrls->CustomDots[2].y = R.bottom;
+	  // pBCtrls->CustomDots[3].x = R.left;
+	  // pBCtrls->CustomDots[3].y = R.top + H;
+   //}
+   //if(pBCtrls->CustomDots.GetSize()){
+	  // if(pCtrls->EnableOptions & I_BOUNDS_EXT)
+	  //    pBCtrls->AddBound(pCtrls->CurTypeBound, 1);
+	  // else if(pCtrls->EnableOptions & I_BOUNDS_INS)
+	  //    pBCtrls->AddBound(pCtrls->CurTypeBound, 0);
+   //}
+   //pDoc->Tracker.SetEnableState(FALSE);
+   //pBCtrls->RemoveCurBound();
+   //pBCtrls->CustomDots.RemoveAll();
+   //Invalidate(FALSE);
+//}
 
-// Установка границ будет производиться точками
-void CBaseImageView::OnSetupDotsBound()
-{
-    CBaseImageDoc* pDoc = (CBaseImageDoc*)GetDocument();
-    CBoundCtrls* pBCtrls = GetBoundCtrls(this);
-	CControls* pCtrls = GetControls();
-	pCtrls->EnableCustomDots = TRUE;
-	pCtrls->EnableTracker = FALSE;
-	pDoc->Tracker.SetEnableState(FALSE);
-}
-// Установка прямоугольных границ 
-void CBaseImageView::OnSetupRectBound()
-{
-    CBoundCtrls* pBCtrls = GetBoundCtrls(this);
-	CControls* pCtrls = GetControls();
-	pCtrls->EnableTracker = TRUE;
-	pCtrls->EnableCustomDots = FALSE;
-}
+// deprecated/eliminated: command-based workflow
+//РЈРґР°Р»РёС‚СЊ РїРѕСЃР»РµРґРЅСЋСЋ РіСЂР°РЅРёС†Сѓ
+//void CBaseImageView::OnRemoveCurBound()
+//{
+ //  CBaseImageDoc* pDoc = (CBaseImageDoc*)GetDocument();
+ //  CBoundCtrls* pBCtrls = GetBoundCtrls(this);
+	//pBCtrls->CustomDots.RemoveAll();
+	//pDoc->Tracker.SetEnableState(FALSE);
+ //   pBCtrls->RemoveCurBound();
+	//Invalidate(FALSE);
+//}
 
-// Установка границ в виде круга
-void CBaseImageView::OnScrRoundBound()
-{
-   CBaseImageDoc* pDoc = (CBaseImageDoc*)GetDocument();
-   CBoundCtrls* pBCtrls = GetBoundCtrls(this);
-   CImageCtrls* pImCtrls = GetImageCtrls(this);
-   CControls* pCtrls = GetControls();
-   pCtrls->CurTypeBound = BOUND_ROUND;
-   CRect R;
-   if(pDoc->Tracker.GetEnableState() && pDoc->Tracker.GetBoundRect(R)){
-	   pBCtrls->CustomDots.SetSize(4);
-	   int W = R.Width()/2;
-	   int H = R.Height()/2;
-	   pBCtrls->CustomDots[0].x = R.left + W;
-	   pBCtrls->CustomDots[0].y = R.top;
-	   pBCtrls->CustomDots[1].x = R.right;
-	   pBCtrls->CustomDots[1].y = R.top + H;
-	   pBCtrls->CustomDots[2].x = R.left + W;
-	   pBCtrls->CustomDots[2].y = R.bottom;
-	   pBCtrls->CustomDots[3].x = R.left;
-	   pBCtrls->CustomDots[3].y = R.top + H;
-   }
-   if(pBCtrls->CustomDots.GetSize()){
-      pBCtrls->SetCurBound(pCtrls->CurTypeBound);
-   }
-   Invalidate(FALSE);
-}
+// deprecated/eliminated: no more BoundCtrls, redesign workflow
+//void CBaseImageView::OnRemoveLastBound()
+//{
+ //  CBaseImageDoc* pDoc = (CBaseImageDoc*)GetDocument();
+ //  CBoundCtrls* pBCtrls = GetBoundCtrls(this);
+	//pBCtrls->CustomDots.RemoveAll();
+	//pDoc->Tracker.SetEnableState(FALSE);
+ //   pBCtrls->RemoveLastBound();
+	//Invalidate(FALSE);
+//}
 
-// Установка границ в виде эллипса
-void CBaseImageView::OnScrEllipseBound()
-{
-   CBaseImageDoc* pDoc = (CBaseImageDoc*)GetDocument();
-   CBoundCtrls* pBCtrls = GetBoundCtrls(this);
-   CImageCtrls* pImCtrls = GetImageCtrls(this);
-   CControls* pCtrls = GetControls();
-   pCtrls->CurTypeBound = BOUND_ELLIPSE;
-   CRect R;
-   if(pDoc->Tracker.GetEnableState() && pDoc->Tracker.GetBoundRect(R)){
-	   pBCtrls->CustomDots.SetSize(4);
-	   int W = R.Width()/2;
-	   int H = R.Height()/2;
-	   pBCtrls->CustomDots[0].x = R.left + W;
-	   pBCtrls->CustomDots[0].y = R.top;
-	   pBCtrls->CustomDots[1].x = R.right;
-	   pBCtrls->CustomDots[1].y = R.top + H;
-	   pBCtrls->CustomDots[2].x = R.left + W;
-	   pBCtrls->CustomDots[2].y = R.bottom;
-	   pBCtrls->CustomDots[3].x = R.left;
-	   pBCtrls->CustomDots[3].y = R.top + H;
-   }
-   if(pBCtrls->CustomDots.GetSize()){
-      pBCtrls->SetCurBound(pCtrls->CurTypeBound);
-   }
-   Invalidate(FALSE);
-}
+// deprecated/eliminated: no more BoundCtrls, redesign workflow
+// РЈРґР°Р»РёС‚СЊ РІСЃРµ РіСЂР°РЅРёС†С‹
+//void CBaseImageView::OnRemoveAllBound()
+//{
+ //   CBaseImageDoc* pDoc = (CBaseImageDoc*)GetDocument();
+ //   CControls* pCtrls = GetControls();
+ //   CBoundCtrls* pBCtrls = GetBoundCtrls(this);
+	//pDoc->Tracker.SetEnableState(FALSE);
+	//pBCtrls->CustomDots.RemoveAll();
+	//if(pCtrls->EnableOptions & I_BOUNDS_EXT)
+	//   pBCtrls->RemoveAllBound();
+	//else if(pCtrls->EnableOptions & I_BOUNDS_INS)
+	//   pBCtrls->RemoveAllBound();
+ //   pBCtrls->RemoveCurBound();
+	//pCtrls->EnableOptions &= ~I_BOUNDS_INS;
+	//pCtrls->EnableOptions |= I_BOUNDS_EXT;
+	//Invalidate(FALSE);
+//}
 
-// Установка в виде прямоугольника 
-void CBaseImageView::OnScrRectBound()
-{
-   CBaseImageDoc* pDoc = (CBaseImageDoc*)GetDocument();
-   CBoundCtrls* pBCtrls = GetBoundCtrls(this);
-   CImageCtrls* pImCtrls = GetImageCtrls(this);
-   CControls* pCtrls = GetControls();
-   pCtrls->CurTypeBound = BOUND_RECT;
-   CRect R;
-   if(pDoc->Tracker.GetEnableState() && pDoc->Tracker.GetBoundRect(R)){
-	   pBCtrls->CustomDots.SetSize(4);
-	   int W = R.Width()/2;
-	   int H = R.Height()/2;
-	   pBCtrls->CustomDots[0].x = R.left + W;
-	   pBCtrls->CustomDots[0].y = R.top;
-	   pBCtrls->CustomDots[1].x = R.right;
-	   pBCtrls->CustomDots[1].y = R.top + H;
-	   pBCtrls->CustomDots[2].x = R.left + W;
-	   pBCtrls->CustomDots[2].y = R.bottom;
-	   pBCtrls->CustomDots[3].x = R.left;
-	   pBCtrls->CustomDots[3].y = R.top + H;
-   }
-   if(pBCtrls->CustomDots.GetSize()){
-      pBCtrls->SetCurBound(pCtrls->CurTypeBound);
-   }
-   Invalidate(FALSE);
-}
+// deprecated/eliminated: no more BoundCtrls, redesign workflow
+// РЈСЃС‚Р°РЅРѕРІРєР° РіСЂР°РЅРёС† Р±СѓРґРµС‚ РїСЂРѕРёР·РІРѕРґРёС‚СЊСЃСЏ С‚РѕС‡РєР°РјРё
+//void CBaseImageView::OnSetupDotsBound()
+//{
+ //   CBaseImageDoc* pDoc = (CBaseImageDoc*)GetDocument();
+ //   CBoundCtrls* pBCtrls = GetBoundCtrls(this);
+	//CControls* pCtrls = GetControls();
+	//pCtrls->EnableCustomDots = TRUE;
+	//pCtrls->EnableTracker = FALSE;
+	//pDoc->Tracker.SetEnableState(FALSE);
+//}
 
-void CBaseImageView::OnScrPlgBound()
-{
-   CBaseImageDoc* pDoc = (CBaseImageDoc*)GetDocument();
-   CBoundCtrls* pBCtrls = GetBoundCtrls(this);
-   CImageCtrls* pImCtrls = GetImageCtrls(this);
-   CControls* pCtrls = GetControls();
-   pCtrls->CurTypeBound = BOUND_POLYGON;
-   pCtrls->EnableTracker = FALSE;
-   pCtrls->EnableCustomDots = TRUE;
-   CRect R;
-   if(pBCtrls->CustomDots.GetSize()){
-      pBCtrls->SetCurBound(pCtrls->CurTypeBound);
-   }
-   Invalidate(FALSE);
-}
+// deprecated/eliminated: no more BoundCtrls, redesign workflow
+// РЈСЃС‚Р°РЅРѕРІРєР° РїСЂСЏРјРѕСѓРіРѕР»СЊРЅС‹С… РіСЂР°РЅРёС† 
+//void CBaseImageView::OnSetupRectBound()
+//{
+ //   CBoundCtrls* pBCtrls = GetBoundCtrls(this);
+	//CControls* pCtrls = GetControls();
+	//pCtrls->EnableTracker = TRUE;
+	//pCtrls->EnableCustomDots = FALSE;
+//}
 
-//Инициализация прямоугольника установки границ
-void CBaseImageView::BeginTracker(CPoint P1)
-{
-    CBaseImageDoc* pDoc = (CBaseImageDoc*)GetDocument();
-    CControls* pCtrls = GetControls();
+// deprecated/eliminated: no more BoundCtrls, redesign workflow
+// РЈСЃС‚Р°РЅРѕРІРєР° РіСЂР°РЅРёС† РІ РІРёРґРµ РєСЂСѓРіР°
+//void CBaseImageView::OnScrRoundBound()
+//{
+   //CBaseImageDoc* pDoc = (CBaseImageDoc*)GetDocument();
+   //CBoundCtrls* pBCtrls = GetBoundCtrls(this);
+   //CImageCtrls* pImCtrls = GetImageCtrls(this);
+   //CControls* pCtrls = GetControls();
+   //pCtrls->CurTypeBound = BOUND_ROUND;
+   //CRect R;
+   //if(pDoc->Tracker.GetEnableState() && pDoc->Tracker.GetBoundRect(R)){
+	  // pBCtrls->CustomDots.SetSize(4);
+	  // int W = R.Width()/2;
+	  // int H = R.Height()/2;
+	  // pBCtrls->CustomDots[0].x = R.left + W;
+	  // pBCtrls->CustomDots[0].y = R.top;
+	  // pBCtrls->CustomDots[1].x = R.right;
+	  // pBCtrls->CustomDots[1].y = R.top + H;
+	  // pBCtrls->CustomDots[2].x = R.left + W;
+	  // pBCtrls->CustomDots[2].y = R.bottom;
+	  // pBCtrls->CustomDots[3].x = R.left;
+	  // pBCtrls->CustomDots[3].y = R.top + H;
+   //}
+   //if(pBCtrls->CustomDots.GetSize()){
+   //   pBCtrls->SetCurBound(pCtrls->CurTypeBound);
+   //}
+   //Invalidate(FALSE);
+//}
 
-    CPoint TL(P1);
-    CClientDC dc(this);
-    OnPrepareDC(&dc);
-	if(pDoc->Tracker.GetEnableState()){
-       pDoc->Tracker.Track(this, &dc, TL, true, false);
-	}
-	else{
-	   pDoc->Tracker.SetEnableState(TRUE);
-       pDoc->Tracker.Track(this, &dc, TL, true, true);
-	}
+// deprecated/eliminated: no more BoundCtrls, redesign workflow
+// РЈСЃС‚Р°РЅРѕРІРєР° РіСЂР°РЅРёС† РІ РІРёРґРµ СЌР»Р»РёРїСЃР°
+//void CBaseImageView::OnScrEllipseBound()
+//{
+   //CBaseImageDoc* pDoc = (CBaseImageDoc*)GetDocument();
+   //CBoundCtrls* pBCtrls = GetBoundCtrls(this);
+   //CImageCtrls* pImCtrls = GetImageCtrls(this);
+   //CControls* pCtrls = GetControls();
+   //pCtrls->CurTypeBound = BOUND_ELLIPSE;
+   //CRect R;
+   //if(pDoc->Tracker.GetEnableState() && pDoc->Tracker.GetBoundRect(R)){
+	  // pBCtrls->CustomDots.SetSize(4);
+	  // int W = R.Width()/2;
+	  // int H = R.Height()/2;
+	  // pBCtrls->CustomDots[0].x = R.left + W;
+	  // pBCtrls->CustomDots[0].y = R.top;
+	  // pBCtrls->CustomDots[1].x = R.right;
+	  // pBCtrls->CustomDots[1].y = R.top + H;
+	  // pBCtrls->CustomDots[2].x = R.left + W;
+	  // pBCtrls->CustomDots[2].y = R.bottom;
+	  // pBCtrls->CustomDots[3].x = R.left;
+	  // pBCtrls->CustomDots[3].y = R.top + H;
+   //}
+   //if(pBCtrls->CustomDots.GetSize()){
+   //   pBCtrls->SetCurBound(pCtrls->CurTypeBound);
+   //}
+   //Invalidate(FALSE);
+//}
 
-	pDoc->Tracker.SetDragingState(TRUE);
-    Invalidate(FALSE);
-}
+// deprecated/eliminated: no more BoundCtrls, redesign workflow
+// РЈСЃС‚Р°РЅРѕРІРєР° РІ РІРёРґРµ РїСЂСЏРјРѕСѓРіРѕР»СЊРЅРёРєР° 
+//void CBaseImageView::OnScrRectBound()
+//{
+   //CBaseImageDoc* pDoc = (CBaseImageDoc*)GetDocument();
+   //CBoundCtrls* pBCtrls = GetBoundCtrls(this);
+   //CImageCtrls* pImCtrls = GetImageCtrls(this);
+   //CControls* pCtrls = GetControls();
+   //pCtrls->CurTypeBound = BOUND_RECT;
+   //CRect R;
+   //if(pDoc->Tracker.GetEnableState() && pDoc->Tracker.GetBoundRect(R)){
+	  // pBCtrls->CustomDots.SetSize(4);
+	  // int W = R.Width()/2;
+	  // int H = R.Height()/2;
+	  // pBCtrls->CustomDots[0].x = R.left + W;
+	  // pBCtrls->CustomDots[0].y = R.top;
+	  // pBCtrls->CustomDots[1].x = R.right;
+	  // pBCtrls->CustomDots[1].y = R.top + H;
+	  // pBCtrls->CustomDots[2].x = R.left + W;
+	  // pBCtrls->CustomDots[2].y = R.bottom;
+	  // pBCtrls->CustomDots[3].x = R.left;
+	  // pBCtrls->CustomDots[3].y = R.top + H;
+   //}
+   //if(pBCtrls->CustomDots.GetSize()){
+   //   pBCtrls->SetCurBound(pCtrls->CurTypeBound);
+   //}
+   //Invalidate(FALSE);
+//}
 
-//Перетаскивание прямоугольника установки границ
-void CBaseImageView::DragTracker(CPoint P2)
-{
-    CBaseImageDoc* pDoc = (CBaseImageDoc*)GetDocument();
-	
-    CClientDC dc(this);
-    OnPrepareDC(&dc);
-    pDoc->Tracker.Track(this, &dc, P2, false);
-}
+// deprecated/eliminated: no more BoundCtrls, redesign workflow
+//void CBaseImageView::OnScrPlgBound()
+//{
+   //CBaseImageDoc* pDoc = (CBaseImageDoc*)GetDocument();
+   //CBoundCtrls* pBCtrls = GetBoundCtrls(this);
+   //CImageCtrls* pImCtrls = GetImageCtrls(this);
+   //CControls* pCtrls = GetControls();
+   //pCtrls->CurTypeBound = BOUND_POLYGON;
+   //pCtrls->EnableTracker = FALSE;
+   //pCtrls->EnableCustomDots = TRUE;
+   //CRect R;
+   //if(pBCtrls->CustomDots.GetSize()){
+   //   pBCtrls->SetCurBound(pCtrls->CurTypeBound);
+   //}
+   //Invalidate(FALSE);
+//}
 
-//Конец Перетаскивания прямоугольника установки границ
-void CBaseImageView::DropTracker(CPoint P2)
-{
-    CBaseImageDoc* pDoc = (CBaseImageDoc*)GetDocument();
-    CControls* pCtrls = GetControls();
-	pDoc->Tracker.SetDragingState(FALSE);
+// deprecated/eliminated: no more BoundCtrls, redesign workflow
+//РРЅРёС†РёР°Р»РёР·Р°С†РёСЏ РїСЂСЏРјРѕСѓРіРѕР»СЊРЅРёРєР° СѓСЃС‚Р°РЅРѕРІРєРё РіСЂР°РЅРёС†
+//void CBaseImageView::BeginTracker(CPoint P1)
+//{
+ //   CBaseImageDoc* pDoc = (CBaseImageDoc*)GetDocument();
+ //   CControls* pCtrls = GetControls();
 
-    Invalidate(FALSE);
-}
+ //   CPoint TL(P1);
+ //   CClientDC dc(this);
+ //   OnPrepareDC(&dc);
+	//if(pDoc->Tracker.GetEnableState()){
+ //      pDoc->Tracker.Track(this, &dc, TL, true, false);
+	//}
+	//else{
+	//   pDoc->Tracker.SetEnableState(TRUE);
+ //      pDoc->Tracker.Track(this, &dc, TL, true, true);
+	//}
 
+	//pDoc->Tracker.SetDragingState(TRUE);
+ //   Invalidate(FALSE);
+//}
+
+// deprecated/eliminated: no more BoundCtrls, redesign workflow
+//РџРµСЂРµС‚Р°СЃРєРёРІР°РЅРёРµ РїСЂСЏРјРѕСѓРіРѕР»СЊРЅРёРєР° СѓСЃС‚Р°РЅРѕРІРєРё РіСЂР°РЅРёС†
+//void CBaseImageView::DragTracker(CPoint P2)
+//{
+//    CBaseImageDoc* pDoc = (CBaseImageDoc*)GetDocument();
+//	
+//    CClientDC dc(this);
+//    OnPrepareDC(&dc);
+//    pDoc->Tracker.Track(this, &dc, P2, false);
+//}
+
+//РљРѕРЅРµС† РџРµСЂРµС‚Р°СЃРєРёРІР°РЅРёСЏ РїСЂСЏРјРѕСѓРіРѕР»СЊРЅРёРєР° СѓСЃС‚Р°РЅРѕРІРєРё РіСЂР°РЅРёС†
+//void CBaseImageView::DropTracker(CPoint P2)
+//{
+//    CBaseImageDoc* pDoc = (CBaseImageDoc*)GetDocument();
+//    CControls* pCtrls = GetControls();
+//	pDoc->Tracker.SetDragingState(FALSE);
+//
+//    Invalidate(FALSE);
+//}
+//
+//

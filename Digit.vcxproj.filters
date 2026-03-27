@@ -57,9 +57,6 @@
     <Filter Include="Header Files\Options_H">
       <UniqueIdentifier>{e127b6e5-6ec3-4b05-8a7a-3a5d2a7ae71c}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Header Files\ImageFeatures_H">
-      <UniqueIdentifier>{bf7964f1-79fb-4cba-b294-9da8e1031e03}</UniqueIdentifier>
-    </Filter>
     <Filter Include="Header Files\DigitMode_H">
       <UniqueIdentifier>{4fd79c38-9b39-4f0d-8b7c-cea8a0a8b986}</UniqueIdentifier>
     </Filter>
@@ -71,6 +68,24 @@
       <UniqueIdentifier>{685792a3-dfec-4ce5-9f9d-6823d38a07aa}</UniqueIdentifier>
       <Extensions>cnt;rtf</Extensions>
     </Filter>
+    <Filter Include="Docs">
+      <UniqueIdentifier>{a5656ae7-ce9a-4b25-9886-73e64c60f680}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Scripts">
+      <UniqueIdentifier>{a9f4a0dd-f4ab-42d3-b9a8-8c4652679587}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Header Files\ImageFeatures_H">
+      <UniqueIdentifier>{bf7964f1-79fb-4cba-b294-9da8e1031e03}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Header Files\DigitMode_H\Command">
+      <UniqueIdentifier>{1145cc23-0e29-4c72-b949-2d019adfba58}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Header Files\DigitMode_H\Handlers">
+      <UniqueIdentifier>{b467244e-701f-441c-a355-de270b4bed1f}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Header Files\DigitMode_H\Renderers">
+      <UniqueIdentifier>{95ee8346-2a42-4431-8e2d-51b1d63d7c55}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="MainFrame\CommentsFileDlg.cpp">
@@ -78,9 +93,6 @@
     </ClCompile>
     <ClCompile Include="MainFrame\MainFrm.cpp">
       <Filter>Source Files\MainFrame</Filter>
-    </ClCompile>
-    <ClCompile Include="Controls\BoundCtrls.cpp">
-      <Filter>Source Files\Controls</Filter>
     </ClCompile>
     <ClCompile Include="Controls\controls.cpp">
       <Filter>Source Files\Controls</Filter>
@@ -160,9 +172,6 @@
     <ClCompile Include="ImageFeatures\SectionFrame.cpp">
       <Filter>Source Files\ImageFeatures</Filter>
     </ClCompile>
-    <ClCompile Include="ImageFeatures\ZoomDlg.cpp">
-      <Filter>Source Files\ImageFeatures</Filter>
-    </ClCompile>
     <ClCompile Include="DigitMode\DigitInfo.cpp">
       <Filter>Source Files\DigitMode</Filter>
     </ClCompile>
@@ -181,6 +190,102 @@
     <ClCompile Include="StdAfx.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="DigitMode\CFringeSegment.cpp">
+      <Filter>Source Files\DigitMode</Filter>
+    </ClCompile>
+    <ClCompile Include="DigitMode\Commands\AllCommands.cpp">
+      <Filter>Source Files\DigitMode</Filter>
+    </ClCompile>
+    <ClCompile Include="DigitMode\CommandDispatcher.cpp">
+      <Filter>Source Files\DigitMode</Filter>
+    </ClCompile>
+    <ClCompile Include="DigitMode\CursorManager.cpp">
+      <Filter>Source Files\DigitMode</Filter>
+    </ClCompile>
+    <ClCompile Include="DigitMode\HitTester.cpp">
+      <Filter>Source Files\DigitMode</Filter>
+    </ClCompile>
+    <ClCompile Include="DigitMode\InputHandler.cpp">
+      <Filter>Source Files\DigitMode</Filter>
+    </ClCompile>
+    <ClCompile Include="DigitMode\SelectionManager.cpp">
+      <Filter>Source Files\DigitMode</Filter>
+    </ClCompile>
+    <ClCompile Include="DigitMode\TooltipGenerator.cpp">
+      <Filter>Source Files\DigitMode</Filter>
+    </ClCompile>
+    <ClCompile Include="Controls\CApertureCtrls.cpp">
+      <Filter>Source Files\Controls</Filter>
+    </ClCompile>
+    <ClCompile Include="DigitMode\\RedCenterDetector.cpp">
+      <Filter>Source Files\DigitMode</Filter>
+    </ClCompile>
+    <ClCompile Include="DigitMode\Commands\AddShapeCommand.cpp">
+      <Filter>Source Files\DigitMode</Filter>
+    </ClCompile>
+    <ClCompile Include="DigitMode\BoundsInputHandler.cpp">
+      <Filter>Source Files\DigitMode</Filter>
+    </ClCompile>
+    <ClCompile Include="DigitMode\Rendering\EllipseRenderer.cpp">
+      <Filter>Source Files\DigitMode</Filter>
+    </ClCompile>
+    <ClCompile Include="DigitMode\FringeInputHandler.cpp">
+      <Filter>Source Files\DigitMode</Filter>
+    </ClCompile>
+    <ClCompile Include="DigitMode\NavigationInputHandler.cpp">
+      <Filter>Source Files\DigitMode</Filter>
+    </ClCompile>
+    <ClCompile Include="DigitMode\Rendering\PolygonRenderer.cpp">
+      <Filter>Source Files\DigitMode</Filter>
+    </ClCompile>
+    <ClCompile Include="DigitMode\Rendering\RectangleRenderer.cpp">
+      <Filter>Source Files\DigitMode</Filter>
+    </ClCompile>
+    <ClCompile Include="DigitMode\Commands\RemoveShapeCommand.cpp">
+      <Filter>Source Files\DigitMode</Filter>
+    </ClCompile>
+    <ClCompile Include="DigitMode\Commands\ReplaceShapeCommand.cpp">
+      <Filter>Source Files\DigitMode</Filter>
+    </ClCompile>
+    <ClCompile Include="DigitMode\Rendering\ShapeDrawDispatcher.cpp">
+      <Filter>Source Files\DigitMode</Filter>
+    </ClCompile>
+    <ClCompile Include="DigitMode\Rendering\ShapeDrawStyle.cpp">
+      <Filter>Source Files\DigitMode</Filter>
+    </ClCompile>
+    <ClCompile Include="DigitMode\EditMode.cpp">
+      <Filter>Source Files\DigitMode</Filter>
+    </ClCompile>
+    <ClCompile Include="DigitMode\FringeConstructor.cpp" xmlns="">
+      <Filter>Source Files\DigitMode</Filter>
+    </ClCompile>
+    <ClCompile Include="DigitMode\FringeSegmentAdaptor.cpp">
+      <Filter>Source Files\DigitMode</Filter>
+    </ClCompile>
+    <ClCompile Include="DigitMode\ShapeConversionHelpers.cpp">
+      <Filter>Source Files\DigitMode</Filter>
+    </ClCompile>
+    <ClCompile Include="DigitMode\BoundsHandler.cpp">
+      <Filter>Source Files\DigitMode</Filter>
+    </ClCompile>
+    <ClCompile Include="DigitMode\DraftShape.cpp">
+      <Filter>Source Files\DigitMode</Filter>
+    </ClCompile>
+    <ClCompile Include="DigitMode\WavefrontSolver\WavefrontFromContours.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="DigitMode\BoundsToolAdapter.cpp">
+      <Filter>Source Files\DigitMode</Filter>
+    </ClCompile>
+    <ClCompile Include="DigitMode\FringeToolAdapter.cpp">
+      <Filter>Source Files\DigitMode</Filter>
+    </ClCompile>
+    <ClCompile Include="DigitMode\InputHandlerAdapter.cpp">
+      <Filter>Source Files\DigitMode</Filter>
+    </ClCompile>
+    <ClCompile Include="DigitMode\InteractionManager.cpp">
+      <Filter>Source Files\DigitMode</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="Digit.rc">
@@ -193,9 +298,6 @@
     </ClInclude>
     <ClInclude Include="MainFrame\MainFrm.h">
       <Filter>Header Files\MainFrame_H</Filter>
-    </ClInclude>
-    <ClInclude Include="Controls\BoundCtrls.h">
-      <Filter>Header Files\Controls_H</Filter>
     </ClInclude>
     <ClInclude Include="Controls\controls.h">
       <Filter>Header Files\Controls_H</Filter>
@@ -272,9 +374,6 @@
     <ClInclude Include="ImageFeatures\SectionFrame.h">
       <Filter>Header Files\ImageFeatures_H</Filter>
     </ClInclude>
-    <ClInclude Include="ImageFeatures\ZoomDlg.h">
-      <Filter>Header Files\ImageFeatures_H</Filter>
-    </ClInclude>
     <ClInclude Include="DigitMode\DigitInfo.h">
       <Filter>Header Files\DigitMode_H</Filter>
     </ClInclude>
@@ -293,8 +392,484 @@
     <ClInclude Include="StdAfx.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="AppDef.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="FileUtils.h">
+      <Filter>Header Files\Utils_H</Filter>
+    </ClInclude>
+    <ClInclude Include="DigitMode\DigitInfoExt.hxx">
+      <Filter>Header Files\DigitMode_H</Filter>
+    </ClInclude>
+    <ClInclude Include="DigitMode\DigitInfoFringe.hxx">
+      <Filter>Header Files\DigitMode_H</Filter>
+    </ClInclude>
+    <ClInclude Include="DigitMode\CreateNumLines.hxx">
+      <Filter>Header Files\DigitMode_H</Filter>
+    </ClInclude>
+    <ClInclude Include="DigitMode\SelectNumber.hxx">
+      <Filter>Header Files\DigitMode_H</Filter>
+    </ClInclude>
+    <ClInclude Include="DigitMode\CFringeSegment.h">
+      <Filter>Header Files\DigitMode_H</Filter>
+    </ClInclude>
+    <ClInclude Include="DigitMode\CursorManager.h">
+      <Filter>Header Files\DigitMode_H</Filter>
+    </ClInclude>
+    <ClInclude Include="DigitMode\HitTester.h">
+      <Filter>Header Files\DigitMode_H</Filter>
+    </ClInclude>
+    <ClInclude Include="DigitMode\SelectionManager.h">
+      <Filter>Header Files\DigitMode_H</Filter>
+    </ClInclude>
+    <ClInclude Include="DigitMode\TooltipGenerator.h">
+      <Filter>Header Files\DigitMode_H</Filter>
+    </ClInclude>
+    <ClInclude Include="resource.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="DigitMode\Commands\AutoNumberingAlgorithm.h">
+      <Filter>Header Files\DigitMode_H</Filter>
+    </ClInclude>
+    <ClInclude Include="DigitMode\Commands\AutoNumberingAlgorithmSaddles.h">
+      <Filter>Header Files\DigitMode_H</Filter>
+    </ClInclude>
+    <ClInclude Include="DigitMode\IBoundsData.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="ImageTempl\ViewTransform.h">
+      <Filter>Header Files\ImageTempl_H</Filter>
+    </ClInclude>
+    <ClInclude Include="Controls\CApertureCtrls.h">
+      <Filter>Header Files\Controls_H</Filter>
+    </ClInclude>
+    <ClInclude Include="DigitMode\DraftShape.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="DigitMode\EditMode.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="DigitMode\Rendering\ShapeDrawStyle.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="DigitMode\Rendering\ShapeDrawDispatcher.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="DigitMode\\DigitizationParams.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="DigitMode\RedCenterDetector.h">
+      <Filter>Header Files\DigitMode_H</Filter>
+    </ClInclude>
+    <ClInclude Include="DigitMode\Commands\AllCommands.h">
+      <Filter>Header Files\DigitMode_H\Command</Filter>
+    </ClInclude>
+    <ClInclude Include="DigitMode\Commands\Command.h">
+      <Filter>Header Files\DigitMode_H\Command</Filter>
+    </ClInclude>
+    <ClInclude Include="DigitMode\CommandDispatcher.h">
+      <Filter>Header Files\DigitMode_H\Command</Filter>
+    </ClInclude>
+    <ClInclude Include="DigitMode\Commands\AddShapeCommand.h">
+      <Filter>Header Files\DigitMode_H\Command</Filter>
+    </ClInclude>
+    <ClInclude Include="DigitMode\BoundsHandler.h">
+      <Filter>Header Files\DigitMode_H\Handlers</Filter>
+    </ClInclude>
+    <ClInclude Include="DigitMode\InputHandler.h">
+      <Filter>Header Files\DigitMode_H\Handlers</Filter>
+    </ClInclude>
+    <ClInclude Include="DigitMode\BoundsInputHandler.h">
+      <Filter>Header Files\DigitMode_H\Handlers</Filter>
+    </ClInclude>
+    <ClInclude Include="DigitMode\IInputHandler.h">
+      <Filter>Header Files\DigitMode_H\Handlers</Filter>
+    </ClInclude>
+    <ClInclude Include="DigitMode\FringeInputHandler.h">
+      <Filter>Header Files\DigitMode_H\Handlers</Filter>
+    </ClInclude>
+    <ClInclude Include="DigitMode\NavigationInputHandler.h">
+      <Filter>Header Files\DigitMode_H\Handlers</Filter>
+    </ClInclude>
+    <ClInclude Include="DigitMode\Rendering\EllipseRenderer.h">
+      <Filter>Header Files\DigitMode_H\Renderers</Filter>
+    </ClInclude>
+    <ClInclude Include="DigitMode\Rendering\IShapeRenderer.h">
+      <Filter>Header Files\DigitMode_H\Renderers</Filter>
+    </ClInclude>
+    <ClInclude Include="DigitMode\Rendering\PolygonRenderer.h">
+      <Filter>Header Files\DigitMode_H\Renderers</Filter>
+    </ClInclude>
+    <ClInclude Include="DigitMode\Rendering\RectangleRenderer.h">
+      <Filter>Header Files\DigitMode_H\Renderers</Filter>
+    </ClInclude>
+    <ClInclude Include="DigitMode\Commands\RemoveShapeCommand.h">
+      <Filter>Header Files\DigitMode_H\Command</Filter>
+    </ClInclude>
+    <ClInclude Include="DigitMode\Commands\ReplaceShapeCommand.h">
+      <Filter>Header Files\DigitMode_H\Command</Filter>
+    </ClInclude>
+    <ClInclude Include="DigitMode\FringeConstructor.h" xmlns="">
+      <Filter>Header Files\DigitMode_H</Filter>
+    </ClInclude>
+    <ClInclude Include="DigitMode\FringeSegmentAdaptor.h">
+      <Filter>Header Files\DigitMode_H</Filter>
+    </ClInclude>
+    <ClInclude Include="DigitMode\ShapeConversionHelpers.h">
+      <Filter>Header Files\DigitMode_H</Filter>
+    </ClInclude>
+    <ClInclude Include="DigitMode\ToolCapabilities.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="DigitMode\ToolContext.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="DigitMode\IInteractionTool.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="DigitMode\InteractionManager.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="DigitMode\InputHandlerAdapter.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="DigitMode\FringeToolAdapter.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="DigitMode\WavefrontSolver\IsoLinesToTopogram.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="DigitMode\BoundsToolAdapter.h">
+      <Filter>Header Files\DigitMode_H</Filter>
+    </ClInclude>
+    <ClInclude Include="DigitMode\WavefrontSolver\WavefrontFromContours.h">
+      <Filter>Header Files\DigitMode_H</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
-    <None Include="RusLangD.vcxproj.filters" />
+    <None Include="glut32.dll" />
+    <None Include="ApertureCore\.gitignore" />
+    <None Include=".vsconfig" />
+    <None Include="DIGITINFO_DEPENDENCY_ANALYSIS.md">
+      <Filter>Docs</Filter>
+    </None>
+    <None Include="DIGITINFO_EXTRACTION_CHECKLIST.md">
+      <Filter>Docs</Filter>
+    </None>
+    <None Include="DIGITINFO_EXTRACTION_SUMMARY.md">
+      <Filter>Docs</Filter>
+    </None>
+    <None Include="DIGITINFO_REFACTORING_GUIDE.md">
+      <Filter>Docs</Filter>
+    </None>
+    <None Include="Docs\GOOGLE_TEST_INSTALL_GUIDE.md">
+      <Filter>Docs</Filter>
+    </None>
+    <None Include="Docs\GOOGLE_TEST_SETUP_SUMMARY.md">
+      <Filter>Docs</Filter>
+    </None>
+    <None Include="Docs\GOOGLE_TEST_VISUAL_STUDIO_SETUP.md">
+      <Filter>Docs</Filter>
+    </None>
+    <None Include="Docs\HitTester_BeyondEndpoint_Fix.md">
+      <Filter>Docs</Filter>
+    </None>
+    <None Include="Docs\HitTester_Tolerance_Fix.md">
+      <Filter>Docs</Filter>
+    </None>
+    <None Include="Docs\IMPLEMENT_UX.md">
+      <Filter>Docs</Filter>
+    </None>
+    <None Include="Docs\MFC_Auxiliary_Audit.md">
+      <Filter>Docs</Filter>
+    </None>
+    <None Include="Docs\Phase2_DrawMode_Complete.md">
+      <Filter>Docs</Filter>
+    </None>
+    <None Include="README_DIGITINFO_ANALYSIS.md">
+      <Filter>Docs</Filter>
+    </None>
+    <None Include="Docs\ROADMAP_UX.md">
+      <Filter>Docs</Filter>
+    </None>
+    <None Include="Docs\RUN_TESTS_QUICK_START.md">
+      <Filter>Docs</Filter>
+    </None>
+    <None Include="Docs\SEGMENT_PRIMARY_MIGRATION.md">
+      <Filter>Docs</Filter>
+    </None>
+    <None Include="VISUAL_STUDIO_SETUP.md">
+      <Filter>Docs</Filter>
+    </None>
+    <None Include="Scripts\Add_DrawModeTest.ps1">
+      <Filter>Scripts</Filter>
+    </None>
+    <None Include="Scripts\Add_Phase1_Impl_To_Tests.ps1">
+      <Filter>Scripts</Filter>
+    </None>
+    <None Include="Scripts\Add_Phase1_Tests.ps1">
+      <Filter>Scripts</Filter>
+    </None>
+    <None Include="export-vs-config.ps1">
+      <Filter>Scripts</Filter>
+    </None>
+    <None Include="Scripts\Refactor_CFringe_To_CFringeSegment.ps1">
+      <Filter>Scripts</Filter>
+    </None>
+    <None Include="Docs\Fix_MultipleSegments_SameNumber.md">
+      <Filter>Docs</Filter>
+    </None>
+    <None Include="Docs\FRINGES_EDITOR_UX_SPECIFICATIONS.md">
+      <Filter>Docs</Filter>
+    </None>
+    <None Include="Docs\DIGITINFO_DOCUMENTATION_SUMMARY.md">
+      <Filter>Docs</Filter>
+    </None>
+    <None Include="Docs\DRAWMODETEST_COMMAND_MIGRATION.md">
+      <Filter>Docs</Filter>
+    </None>
+    <None Include="Docs\DRAWMODETEST_FIX_SUMMARY.md">
+      <Filter>Docs</Filter>
+    </None>
+    <None Include="Docs\FRINGE_MODEL_TRANSITION_PLAN.md">
+      <Filter>Docs</Filter>
+    </None>
+    <None Include="Docs\INPUTHANDLER_ACTIVE_SEGMENT_DESIGN.md">
+      <Filter>Docs</Filter>
+    </None>
+    <None Include="Docs\INPUTHANDLERTEST_REWRITE.md">
+      <Filter>Docs</Filter>
+    </None>
+    <None Include="Docs\NAVIGATE_MODE_IMPLEMENTATION.md">
+      <Filter>Docs</Filter>
+    </None>
+    <None Include="Docs\NAVIGATE_MODE_INTEGRATION_FIX.md">
+      <Filter>Docs</Filter>
+    </None>
+    <None Include="Docs\NAVIGATE_MODE_VISUALIZATION_FIXES.md">
+      <Filter>Docs</Filter>
+    </None>
+    <None Include="Docs\SPRINT1_FRINGE_CONSTRUCTION_GUIDE.md">
+      <Filter>Docs</Filter>
+    </None>
+    <None Include="Docs\TEST_SUITE_FIXES_SUMMARY.md">
+      <Filter>Docs</Filter>
+    </None>
+    <None Include="Docs\ZAP_SECTIONS_CORRECTION.md">
+      <Filter>Docs</Filter>
+    </None>
+    <None Include="AUTONUMBERING_COMMAND_COMPLETE.md">
+      <Filter>Docs</Filter>
+    </None>
+    <None Include="Docs\AutoNumbering_DeliverySummary.md">
+      <Filter>Docs</Filter>
+    </None>
+    <None Include="AUTONUMBERING_FINAL_STATUS.md">
+      <Filter>Docs</Filter>
+    </None>
+    <None Include="Docs\AutoNumbering_Limitations_FutureWork.md">
+      <Filter>Docs</Filter>
+    </None>
+    <None Include="Docs\AutoNumbering_README.md">
+      <Filter>Docs</Filter>
+    </None>
+    <None Include="Docs\AUTONUMBERING_REFINED_TESTS.md">
+      <Filter>Docs</Filter>
+    </None>
+    <None Include="Docs\AutoNumbering_TechnicalReference.md">
+      <Filter>Docs</Filter>
+    </None>
+    <None Include="Docs\AUTONUMBERING_TEST_REFINEMENT_COMPLETE.md">
+      <Filter>Docs</Filter>
+    </None>
+    <None Include="Docs\AutoNumberingAlgorithm_Implementation.md">
+      <Filter>Docs</Filter>
+    </None>
+    <None Include="Docs\AutoNumberingCommand_Integration.md">
+      <Filter>Docs</Filter>
+    </None>
+    <None Include="Docs\AutoNumberingCommand_QuickRef.md">
+      <Filter>Docs</Filter>
+    </None>
+    <None Include="Docs\BOXSELECTION_TEST_FAILURE_ANALYSIS.md">
+      <Filter>Docs</Filter>
+    </None>
+    <None Include="Docs\BOXSELECTION_TEST_FIX_COMPLETE.md">
+      <Filter>Docs</Filter>
+    </None>
+    <None Include=".github\copilot-instructions.md">
+      <Filter>Docs</Filter>
+    </None>
+    <None Include="Docs\HONEST_ADMISSION.md">
+      <Filter>Docs</Filter>
+    </None>
+    <None Include="IMPLEMENTATION_COMPLETE.md">
+      <Filter>Docs</Filter>
+    </None>
+    <None Include="IMPLEMENTATION_STATUS.md">
+      <Filter>Docs</Filter>
+    </None>
+    <None Include="Docs\IMPLEMENTATION_VERIFICATION.md">
+      <Filter>Docs</Filter>
+    </None>
+    <None Include="Docs\INDEX.md">
+      <Filter>Docs</Filter>
+    </None>
+    <None Include="ISSUE_RESOLUTION_AutoNumbering_CircularTest.md">
+      <Filter>Docs</Filter>
+    </None>
+    <None Include="Docs\PHASE2_INTEGRATION_COMPLETE.md">
+      <Filter>Docs</Filter>
+    </None>
+    <None Include="Docs\PHASE2_INTEGRATION_GUIDE.md">
+      <Filter>Docs</Filter>
+    </None>
+    <None Include="Docs\PHASE2_REWRITE_SUMMARY.md">
+      <Filter>Docs</Filter>
+    </None>
+    <None Include="Docs\PHASE2_VERIFICATION.md">
+      <Filter>Docs</Filter>
+    </None>
+    <None Include="Docs\REAL_TEST_ANALYSIS.md">
+      <Filter>Docs</Filter>
+    </None>
+    <None Include="Docs\SADDLETOPOLOGY_TEST_IS_CORRECT.md">
+      <Filter>Docs</Filter>
+    </None>
+    <None Include="Docs\TESTS_ARE_SPECIFICATION.md">
+      <Filter>Docs</Filter>
+    </None>
+    <None Include="Docs\TWO_TESTS_GREEN.md">
+      <Filter>Docs</Filter>
+    </None>
+    <None Include="Docs\ApertureEditing_ImplementationPlan.md">
+      <Filter>Docs</Filter>
+    </None>
+    <None Include="docs\boundCtrls-dependency-graph.md">
+      <Filter>Docs</Filter>
+    </None>
+    <None Include="Docs\BOUNDS_EDITING_ARCHITECTURE.md">
+      <Filter>Docs</Filter>
+    </None>
+    <None Include="Docs\BOUNDS_EDITING_IMPLEMENTATION_GUIDE.md">
+      <Filter>Docs</Filter>
+    </None>
+    <None Include="Docs\BOUNDS_EDITING_PROJECT_SUMMARY.md">
+      <Filter>Docs</Filter>
+    </None>
+    <None Include="Docs\BOUNDS_EDITING_QUICK_REFERENCE.md">
+      <Filter>Docs</Filter>
+    </None>
+    <None Include="Docs\BOUNDS_EDITING_RESTORATION_PLAN.md">
+      <Filter>Docs</Filter>
+    </None>
+    <None Include="docs\CApertureCtrls-CleanArchitecture.md">
+      <Filter>Docs</Filter>
+    </None>
+    <None Include="docs\CApertureCtrls-Simplified.md">
+      <Filter>Docs</Filter>
+    </None>
+    <None Include="Docs\HandleSystem-Implementation-Status.md">
+      <Filter>Docs</Filter>
+    </None>
+    <None Include="Docs\Phase1_CompletionReport.md">
+      <Filter>Docs</Filter>
+    </None>
+    <None Include="Docs\PHASE2_ACTION_ITEMS.md">
+      <Filter>Docs</Filter>
+    </None>
+    <None Include="Docs\PHASE2_COMPLETION_ROADMAP.md">
+      <Filter>Docs</Filter>
+    </None>
+    <None Include="Docs\Phase2_CompletionReport.md">
+      <Filter>Docs</Filter>
+    </None>
+    <None Include="Docs\PHASE2_DOCUMENTATION_INDEX.md">
+      <Filter>Docs</Filter>
+    </None>
+    <None Include="Docs\PHASE2_FINAL_ASSESSMENT.md">
+      <Filter>Docs</Filter>
+    </None>
+    <None Include="Docs\PHASE2_PROGRESS_ANALYSIS.md">
+      <Filter>Docs</Filter>
+    </None>
+    <None Include="Docs\PHASE2_REVIEW_SUMMARY.md">
+      <Filter>Docs</Filter>
+    </None>
+    <None Include="Docs\PHASE2_STATUS_VISUAL.md">
+      <Filter>Docs</Filter>
+    </None>
+    <None Include="Docs\Phase3_TestingReport.md">
+      <Filter>Docs</Filter>
+    </None>
+    <None Include="Docs\Phase4_CompletionReport.md">
+      <Filter>Docs</Filter>
+    </None>
+    <None Include="Docs\MIDDLE_REFACTORING_TEST_GUIDE.md" />
+    <None Include="Docs\MIDDLE_REFACTORING_TEST_SUMMARY.md" />
+    <None Include="Docs\MIDDLE_REFACTORING_QUICK_REFERENCE.md" />
+    <None Include="Docs\MIDDLE_REFACTORING_DELIVERY.md" />
+    <None Include="Docs\MIDDLE_REFACTORING_INDEX.md" />
+    <None Include="Docs\РЕДАКТОР.md" />
+    <None Include="Docs\PHASE5_INPUT_ARCHITECTURE_GUIDE.md" />
+    <None Include="Docs\PHASE5_SESSION_SUMMARY_AND_ARCHITECTURE.md" />
+    <None Include="Docs\BOUNDS_UI_COMMAND_PATTERN.md" />
+    <None Include="Docs\BOUNDS_UI_IMPLEMENTATION_GUIDE.md" />
+    <None Include="Docs\BOUNDS_QUICK_REFERENCE.md" />
+    <None Include="Docs\PHASE5_BOUNDS_SOLUTION_SUMMARY.md" />
+    <None Include="Docs\BOUNDS_VISUAL_ARCHITECTURE.md" />
+    <None Include="Docs\BOUNDS_DOCUMENTATION_INDEX.md" />
+    <None Include="Docs\COMPLETE_SOLUTION_SUMMARY.md" />
+    <None Include="Docs\SOLUTION_CARD.md" />
+    <None Include="Docs\BOUNDS_GAP_ANALYSIS.md" />
+    <None Include="Docs\BOUNDS_IMPLEMENTATION_PLAN.md" />
+    <None Include="Docs\BOUNDS_REVIEW_SUMMARY.md" />
+    <None Include="Docs\BOUNDS_QUICKSTART.md" />
+    <None Include="Docs\BOUNDS_DOCS_INDEX.md" />
+    <None Include="Docs\PHASE_A_COMPLETE.md" />
+    <None Include="Docs\PHASE_A_VISUAL_FIXES.md" />
+    <None Include="Docs\PHASE_B_COMPLETE.md" />
+    <None Include="Docs\PHASE_B_BUGFIXES.md" />
+    <None Include="Docs\ARCHITECTURE_ANALYSIS_INTERACTION_MANAGER.md" />
+    <None Include="Docs\INTERACTION_MANAGER_SPECIFICATION.md" />
+    <None Include="Docs\ARCHITECTURAL_DECISION_INTERACTION_MANAGER.md" />
+    <None Include="Docs\INTERACTION_MANAGER_QUICK_REFERENCE.md" />
+    <None Include="Docs\PHASE_1_IMPLEMENTATION_ROADMAP.md" />
+    <None Include="Docs\DAY_1_COMPLETE.md" />
+    <None Include="Docs\PHASE_1_DAY_1_STATUS.md" />
+    <None Include="Docs\DAY_2_IMPLEMENTATION_GUIDE.md" />
+    <None Include="Docs\INTERACTION_MANAGER_MASTER_ROADMAP.md" />
+    <None Include="Docs\DAY_1_SUMMARY.md" />
+    <None Include="Docs\INTERACTIONMANAGER_DOCUMENTATION_INDEX.md" />
+    <None Include="Docs\DAY_2_COMPLETE.md" />
+    <None Include="Docs\DAY_3_INTEGRATION_PLAN.md" />
+    <None Include="Docs\DAY_2_STATUS.md" />
+    <None Include="Docs\PHASE_1_PROGRESS.md" />
+    <None Include="Docs\DAY_3_COMPLETE.md" />
+    <None Include="Docs\PHASE_1_COMPLETE.md" />
+    <None Include="Docs\CoordinateSystemMarking_Summary.md" />
+    <None Include="Backlog\ANALYSIS_MultipleReloads.md" />
+  </ItemGroup>
+  <ItemGroup>
+    <Text Include="DIGITINFO_DEPENDENCY_GRAPH.txt">
+      <Filter>Docs</Filter>
+    </Text>
+  </ItemGroup>
+  <ItemGroup>
+    <Image Include="res\Digit.ico">
+      <Filter>Resource Files</Filter>
+    </Image>
+    <Image Include="res\DigitDoc.ico">
+      <Filter>Resource Files</Filter>
+    </Image>
+    <Image Include="res\Toolbar.bmp">
+      <Filter>Resource Files</Filter>
+    </Image>
+    <Image Include="Res\toolbar_aperture.bmp">
+      <Filter>Resource Files</Filter>
+    </Image>
+    <Image Include="Res\toolbar_aperture8bit.bmp">
+      <Filter>Resource Files</Filter>
+    </Image>
   </ItemGroup>
 </Project>

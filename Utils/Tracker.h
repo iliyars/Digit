@@ -1,11 +1,11 @@
-#if !defined(AFX_TRACKER_H__7A162971_1875_11D4_8A51_A0D170A2AAD8__INCLUDED_)
+﻿#if !defined(AFX_TRACKER_H__7A162971_1875_11D4_8A51_A0D170A2AAD8__INCLUDED_)
 #define AFX_TRACKER_H__7A162971_1875_11D4_8A51_A0D170A2AAD8__INCLUDED_
 
-#include "..\stdafx.h"
-#include "..\MGTools\Include\Utils\BaseDataType.h"
+#include "stdafx.h"
+#include "MGTools\Include\Utils\BaseDataType.h"
 
-#define VM_NORMAL   0
-#define VM_SHIFTROT 1
+constexpr int DIGIT_VM_NORMAL = 0; // VM_NORMAL was a redefinition of MFC's #define in Richedit.h 
+constexpr int VM_SHIFTROT = 1; // changed to comply the common pattern
 
 class CMTraker
 {
@@ -38,8 +38,8 @@ class CMTraker
  	  void DrawMovedTracker(CDC* pDC);
 	  BOOL SetCursor(CWnd* pW, CDC* pDC, UINT nHitTest);
       int SelectPad(CWnd* pW, CDC* pDC);
-      void Track(CWnd* pW, CDC* pDC, CPoint P, bool Init, bool newRect=false);
-      BOOL IsPointInside(CDC* pDC, CPoint l_point);
+      void Track(CWnd* pW, CDC* pDC, CPoint P /* Screen */, bool Init, bool newRect=false);
+      BOOL IsPointInside(CDC* pDC, CPoint l_point /* Screen */);
       void SetPolygon(CDPolygon Plg);
 	  bool GetPolygon(CDPolygon& Plg);
 

@@ -1,29 +1,50 @@
-#if !defined(AFX_IMAGE_CONTROLS_H__558E5844_389D_11D4_8A51_83C94F0AD91B__INCLUDED_)
+﻿#if !defined(AFX_IMAGE_CONTROLS_H__558E5844_389D_11D4_8A51_83C94F0AD91B__INCLUDED_)
 #define AFX_IMAGE_CONTROLS_H__558E5844_389D_11D4_8A51_83C94F0AD91B__INCLUDED_
 
-#include "..\stdafx.h"
-#include "..\Appdef.h"
+#include "stdafx.h"
+#include "Appdef.h"
 //C:\Ilya\Programming\cpp\Numbering\Controls\ImageCtrls.h
-#include "..\MGTools\Include\Utils\BaseDataType.h"
-#include "..\MGTools\Include\Image\SecDib.h"
+#include "MGTools\Include\Utils\BaseDataType.h"
+#include "MGTools\Include\Image\SecDib.h"
+#include "ApertureCore\include\aperturecore\visibility\IDataProviders.h"  // ← Add interface
 
-class CImageCtrls
+// Add to DigitInfo.h or a utility header
+class CDIBPaddingGuard
+{
+public:
+    explicit CDIBPaddingGuard(SECDib* pDIB)
+        : m_pDIB(pDIB)
+        , m_bWasPadded(pDIB ? pDIB->m_bIsPadded : FALSE)
+    {
+        if (m_pDIB && m_bWasPadded)
+            m_pDIB->PubUnPadBits();
+    }
+
+    ~CDIBPaddingGuard()
+    {
+        if (m_pDIB && m_bWasPadded)
+            m_pDIB->PubPadBits();
+    }
+
+    // Non-copyable
+    CDIBPaddingGuard(const CDIBPaddingGuard&) = delete;
+    CDIBPaddingGuard& operator=(const CDIBPaddingGuard&) = delete;
+
+private:
+    SECDib* m_pDIB;
+    BOOL m_bWasPadded;
+};
+
+class CImageCtrls : public IImageData  // ← Implement interface
 {
 public:	
-    double kZoom;
     double kContrast;
     double kBright;
-    double kZoomHorz;
-    double kZoomVert;
 
-    double undokZoom;
     double undokContrast;
     double undokBright;
-    double undokZoomHorz;
-    double undokZoomVert;
 
 	CString OriginalPath;
-    CPoint ScrollPosPoint;
     CSize ImageSize;
     SECDib* m_pDIB;
     CString FileImagePic;
@@ -35,12 +56,8 @@ public:
 	void Init();
     void PrepareNewImage();
 
-    void SetkZoomHorz(int Procent);
-    void SetkZoomVert(int Procent);
     SECImage* GetImage() {return (SECImage *) m_pDIB; }
     CRect GetDIBRect();
-    CSize GetImageSizeSize() {return ImageSize;}
-    void SetImageSizeSize(CSize cz) {ImageSize = cz;}
     void SaveImage(LPCTSTR fname);
     bool LoadImage(CString& fname);
     BOOL ConvertToDIB(CString& name);
@@ -57,7 +74,20 @@ public:
      }
 
     CImageCtrls& operator=(const CImageCtrls& rhs);
+    
+    // IImageData interface implementation
+    bool HasImage() const override { return m_pDIB != nullptr; }
+    int GetWidth() const override { return ImageSize.cx; }
+    int GetHeight() const override { return ImageSize.cy; }
+    const unsigned char* GetBitmapData() const override;
+    unsigned char GetPixel(int x, int y) const override;
+    uint64_t GetImageVersion() const override { return imageVersion_; }
 
+	// Invalidate the image (e.g., after loading a new image or modifying it)
+	void InvalidateImage() { ++imageVersion_; }
+
+private:
+	uint64_t imageVersion_ = 0;  // Increment on image change
 };
 
 #endif // !defined(AFX_IMAGE_CONTROLS_DEFS_H__558E5844_389D_11D4_8A51_83C94F0AD91B__INCLUDED_)

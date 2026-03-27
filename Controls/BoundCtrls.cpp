@@ -1,5 +1,5 @@
-#include "BoundCtrls.h"
-#include "..\Utils\mutils.h"
+Ôªø#include "BoundCtrls.h"
+#include "Utils\mutils.h"
 
 CBoundCtrls::CBoundCtrls()
 {
@@ -140,7 +140,6 @@ BOOL CBoundCtrls::GetExtCorBound(int Type, int xDIB, int yDIB, CRect& Bound, BOO
 
 BOOL CBoundCtrls::GetExtRealBound(int Type, int xDIB, int yDIB, CRect& Bound, CArray<CPoint, CPoint>& PlgPoints)
 {
-   XYBounds Bnd;
    PlgPoints.RemoveAll();
 
 	if(ArrContour.GetSize()==0)
@@ -149,11 +148,11 @@ BOOL CBoundCtrls::GetExtRealBound(int Type, int xDIB, int yDIB, CRect& Bound, CA
 		int TypeLimits = ArrContour[i].GetTypeLimits();
 		if(TypeLimits == EXTERNAL){
 			if(Type == BOUND_ROUND || Type == BOUND_ELLIPSE || Type == BOUND_RECT){
-				ArrContour[i].GetBounds(Bnd);
-				Bound.left = Bnd.XLeft+0.5;
-				Bound.right = Bnd.XRight+0.5;
-				Bound.top = Bnd.YTop+0.5;
-				Bound.bottom = Bnd.YBottom+0.5;
+				auto Bnd = ArrContour[i].GetBounds();
+				Bound.left = std::lround(Bnd.XLeft);
+				Bound.right = std::lround(Bnd.XRight);
+				Bound.top = std::lround(Bnd.YTop);
+				Bound.bottom = std::lround(Bnd.YBottom);
 		        if(Type == BOUND_RECT){
 			      if(Bound.left < 0) Bound.left = 0;
 			      if(Bound.right > xDIB) Bound.right = xDIB;
@@ -174,12 +173,11 @@ BOOL CBoundCtrls::GetExtRealBound(int Type, int xDIB, int yDIB, CRect& Bound, CA
 					PlgPoints[ii].x = int(ArrX[ii]+0.5);
 					PlgPoints[ii].y = int(ArrY[ii]+0.5);
 				}
-				XYBounds Bnd;
-				ArrContour[i].GetBounds(Bnd);
-				Bound.left = Bnd.XLeft+0.5;
-				Bound.right = Bnd.XRight+0.5;
-				Bound.top = Bnd.YTop+0.5;
-				Bound.bottom = Bnd.YBottom+0.5;
+				auto Bnd = ArrContour[i].GetBounds();
+				Bound.left = std::lround(Bnd.XLeft);
+				Bound.right = std::lround(Bnd.XRight);
+				Bound.top = std::lround(Bnd.YTop);
+				Bound.bottom = std::lround(Bnd.YBottom);
 				ExtBoundRect = Bound;
 		     	return TRUE;
 			}
@@ -208,17 +206,16 @@ BOOL CBoundCtrls::GetInsCorBound(int Type, int xDIB, int yDIB, CRect& Bound, BOO
 
 BOOL CBoundCtrls::GetInsRealBound(int Type, int xDIB, int yDIB,int& idx, CRect& Bound, CArray<CPoint, CPoint>& PlgPoints)
 {
-   XYBounds Bnd;
    PlgPoints.RemoveAll();
 	for(int i=idx; i < ArrContour.GetSize(); i++){
 		int TypeLimits = ArrContour[i].GetTypeLimits();
 		if(TypeLimits == INTERNAL){
 			if(Type == BOUND_ROUND || Type == BOUND_ELLIPSE || Type == BOUND_RECT){
-				ArrContour[i].GetBounds(Bnd);
-				Bound.left = Bnd.XLeft+0.5;
-				Bound.right = Bnd.XRight+0.5;
-				Bound.top = Bnd.YTop+0.5;
-				Bound.bottom = Bnd.YBottom+0.5;
+				auto Bnd = ArrContour[i].GetBounds();
+				Bound.left = std::lround(Bnd.XLeft);
+				Bound.right = std::lround(Bnd.XRight);
+				Bound.top = std::lround(Bnd.YTop);
+				Bound.bottom = std::lround(Bnd.YBottom);
 				idx = i;
 		        if(Type == BOUND_RECT){
 			      if(Bound.left < 0) Bound.left = 0;
@@ -241,18 +238,24 @@ BOOL CBoundCtrls::GetInsRealBound(int Type, int xDIB, int yDIB,int& idx, CRect& 
 					PlgPoints[ii].y = int(ArrY[ii]+0.5);
 				}
 				idx = i;
-				XYBounds Bnd;
-				ArrContour[i].GetBounds(Bnd);
-				Bound.left = Bnd.XLeft+0.5;
-				Bound.right = Bnd.XRight+0.5;
-				Bound.top = Bnd.YTop+0.5;
-				Bound.bottom = Bnd.YBottom+0.5;
+				auto Bnd = ArrContour[i].GetBounds();
+				Bound.left = std::lround(Bnd.XLeft);
+				Bound.right = std::lround(Bnd.XRight);
+				Bound.top = std::lround(Bnd.YTop);
+				Bound.bottom = std::lround(Bnd.YBottom);
 				InsBoundRect = Bound;
 		     	return TRUE;
 			}
 		}
 	}
 	return FALSE;
+}
+
+// IBoundsData interface implementation - wrapper for the overload above
+BOOL CBoundCtrls::GetInsRealBound(int Type, int xDIB, int yDIB, CRect& Bound, CArray<CPoint, CPoint>& PlgPoints)
+{
+    int idx = 0;
+    return GetInsRealBound(Type, xDIB, yDIB, idx, Bound, PlgPoints);
 }
 
 BOOL CBoundCtrls::IsCurArea()
@@ -325,10 +328,10 @@ bool CBoundCtrls::SetCurBound(int _Type)
    else if(_Type == BOUND_POLYGON){
      res = CalcPolygonLimits(BLine, TypeLimits, Plg);
    }
-   Bound.left = Bnd.XLeft;
-   Bound.right = Bnd.XRight;
-   Bound.top = Bnd.YTop;
-   Bound.bottom = Bnd.YBottom;
+   Bound.left = static_cast<LONG>(Bnd.XLeft);
+   Bound.right = static_cast<LONG>(Bnd.XRight);
+   Bound.top = static_cast<LONG>(Bnd.YTop);
+   Bound.bottom = static_cast<LONG>(Bnd.YBottom);
    CurBound = Bound;
 
    pCtrls->CurTypeBound = _Type;
@@ -426,7 +429,7 @@ bool CBoundCtrls::SetBound(int _Type, int idxExtIns)
 	 }
 
 	 CalcContour(ArrEll, ArrRect, ArrPlg, ArrContour, NPntNax);
-	 if(TypeLimits == INTERNAL && ArrContour.GetSize()==1) // „‡ÌËˆ‡ - ÒÂÔ
+	 if(TypeLimits == INTERNAL && ArrContour.GetSize()==1) // –≥—Ä–∞–Ω–∏—Ü–∞ - —Å–µ—Ä–ø
 		ExtBoundType = BOUND_POLYGON; 
 
 	 
@@ -495,6 +498,32 @@ void CBoundCtrls::RemoveCurBound()
 void CBoundCtrls::FormBoundsOnLoadFile()
 {
 	CalcContour(ArrEll, ArrRect, ArrPlg, ArrContour, NPntNax);
+
+#ifdef _DEBUG
+	{
+		CString debugPath = "C:\\temp\\contour_points.txt";
+		FILE* debugFile = fopen(CStringA(debugPath), "w");
+		if (debugFile) {
+			for (int i = 0; i < ArrContour.GetSize(); i++) {
+				XYPolygon& plg = ArrContour[i];
+				fprintf(debugFile, "Contour %d (Type: %d, Points: %d):\n",
+					i, plg.GetTypeLimits(), plg.GetSize());
+
+				CArrayDouble arrX, arrY;
+				plg.GetArrX(arrX);
+				plg.GetArrY(arrY);
+
+				for (int j = 0; j < arrX.GetSize(); j++) {
+					fprintf(debugFile, "%.6f %.6f\n", arrX[j], arrY[j]);
+				}
+				fprintf(debugFile, "\n");
+			}
+			fclose(debugFile);
+			TRACE("Saved contour points to %s\n", CStringA(debugPath));
+		}
+	}
+#endif
+
 	 int Type;
 	 int i = 0;
 	 int nExtCont, nInsCont;
@@ -515,7 +544,7 @@ void CBoundCtrls::FormBoundsOnLoadFile()
 	 int nExtRect, nInsRect;
 	 nExtRect = nInsRect = 0;
 	 for(i=0; i < ArrRect.GetSize(); i++){
-		 Type = ArrRect[i].TypeLimits;
+		 Type = ArrRect[i].GetTypeLimits();
 		 if(Type == EXTERNAL) nExtRect += 1;
 		 else if(Type == INTERNAL) nInsRect += 1;
 	 }

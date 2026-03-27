@@ -1,4 +1,4 @@
-#if !defined(AFX_BASEIMAGEDOC_H__D5386BEE_009B_4643_A333_F9F54446D0A0__INCLUDED_)
+﻿#if !defined(AFX_BASEIMAGEDOC_H__D5386BEE_009B_4643_A333_F9F54446D0A0__INCLUDED_)
 #define AFX_BASEIMAGEDOC_H__D5386BEE_009B_4643_A333_F9F54446D0A0__INCLUDED_
 
 #if _MSC_VER > 1000
@@ -6,17 +6,22 @@
 #endif // _MSC_VER > 1000
 // BaseImageDoc.h : header file
 //
-#include "..\Controls\ImageCtrls.h"
-#include "..\Controls\MeasureCtrls.h"
-#include "..\Controls\BoundCtrls.h"
-#include "..\DigitMode\DigitInfo.h"
-#include "..\Utils\Tracker.h"
+#include "Controls\ImageCtrls.h"
+#include "Controls\MeasureCtrls.h"
+#include "Controls\BoundCtrls.h"
+#include "Controls\CApertureCtrls.h"  // ← Modern aperture controls
+#include "DigitMode\DigitInfo.h"
+#include "Utils\Tracker.h"
 
 class CBaseImageView;
 class CImageCtrls;
 class CMeasureCtrls;
-class CBoundCtrls;
+//class CBoundCtrls;
 class CDigitInfo;
+
+namespace DigitMode {
+    class CApertureCtrls;
+}
 /////////////////////////////////////////////////////////////////////////////
 // CBaseImageDoc document
 class CBaseImageDoc : public CDocument
@@ -30,7 +35,8 @@ public:
    int LastOperationType;
    CImageCtrls imageCtrls;
    CMeasureCtrls measureCtrls;
-   CBoundCtrls boundCtrls;
+   //CBoundCtrls boundCtrls;                      // ← Legacy bounds (to be deprecated)
+   DigitMode::CApertureCtrls apertureCtrls;     // ← Modern aperture system
    CMTraker  Tracker;
    CDigitInfo Digit;
    CStringList Scenario;
@@ -41,7 +47,7 @@ public:
 public:
     CBaseImageView* GetView();
 	void InitData();
-    BOOL ReloadDocument(LPCTSTR lpszPathName);
+    BOOL ReloadDocument(LPCTSTR lpszImagePathName); /** @brief Reloads the document with the specified image file. */
 	LPCTSTR GetTmpPath();
     LPCTSTR GetUndoTmpPath();
 	LPCTSTR GetRealPath();

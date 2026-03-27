@@ -1,16 +1,16 @@
-#include <stdio.h>
+п»ї#include <stdio.h>
 #include <direct.h>
 #include <stdlib.h>
 #include <ctype.h>
 #include <io.h>
 #include <time.h>
 
-#include "..\stdafx.h"
-#include "..\ImageTempl\ImageDoc.h"
-#include "..\ImageTempl\ImageView.h"
+#include "stdafx.h"
+#include "ImageTempl\ImageDoc.h"
+#include "ImageTempl\ImageView.h"
 #include "Edit\BaseTextDoc.h"
 #include "mutils.h"
-#include "..\MGTools\Include\Utils\Utils.h"
+#include "MGTools\Include\Utils\Utils.h"
 
 
 LPCTSTR GetIniFile()
@@ -41,29 +41,72 @@ CDocument* GetWIActiveDocument()
 
 void GetImageFileName(CString& PathName, CSize& cs)
 {
-	CString ext = PathName.Right(3);
-	ext.MakeLower();
-	if(ext == "frn" || ext == "zap"){
-     TCHAR text[MAX_PATH];
-     if(ReadSection("IMAGE", "Size", text, LPCTSTR(PathName))){
-		int Arcs[2]; 
-		int n = StringToArray(text, Arcs);
-		if(n==2){
-		  cs.cx = Arcs[0]; cs.cy = Arcs[1];
-		}
-	 }
-     if(ReadSection("IMAGE", "FileName", text, LPCTSTR(PathName))){
-		PathName = text;
-		if(!IsFileExist(LPCTSTR(PathName), FALSE))
-           PathName.Empty();
-     }
-	 else{
-		PathName.Empty();
-	 }
-	}
-	else{
-		PathName.Empty();
-	}
+    CString ext = PathName.Right(3);
+    ext.MakeLower();
+
+    if (ext == "frn" || ext == "zap") {
+        // Use the same approach as ReadZAPData/ReadFRNData
+        NUMBERING_INTERFEROGRAM_INFO IntInfo;
+        BOOL success = FALSE;
+
+        if (ext == "zap") {
+            success = ReadZAPData(PathName, IntInfo);
+        }
+        else if (ext == "frn") {
+            success = ReadFRNData(PathName, IntInfo);
+        }
+
+        if (success && !IntInfo.ImageFileName.IsEmpty()) {
+            // Get the directory of the ZAP/FRN file
+            CString zapDir = PathName;
+            int lastSlash = zapDir.ReverseFind('\\');
+            if (lastSlash != -1) {
+                zapDir = zapDir.Left(lastSlash + 1);
+
+                // Build full path to image file
+                CString fullImagePath = zapDir + IntInfo.ImageFileName;
+
+                // Check if file exists with full path
+                if (IsFileExist(LPCTSTR(fullImagePath), FALSE)) {
+                    PathName = fullImagePath;
+                }
+                else {
+                    // Try just the image name in case it's in current directory
+                    if (IsFileExist(LPCTSTR(IntInfo.ImageFileName), FALSE)) {
+                        PathName = IntInfo.ImageFileName;
+                    }
+                    else {
+                        PathName.Empty();
+                    }
+                }
+            }
+            else {
+                // No directory in PathName, try current directory
+                if (IsFileExist(LPCTSTR(IntInfo.ImageFileName), FALSE)) {
+                    PathName = IntInfo.ImageFileName;
+                }
+                else {
+                    PathName.Empty();
+                }
+            }
+
+            // Always set the image size if available
+            cs.cx = IntInfo.ImageSize[0];
+            cs.cy = IntInfo.ImageSize[1];
+
+        }
+        else {
+            PathName.Empty();
+            // Still set the size if available
+            if (success) {
+                cs.cx = IntInfo.ImageSize[0];
+                cs.cy = IntInfo.ImageSize[1];
+            }
+        }
+    }
+    else {
+        PathName.Empty();
+    }
 }
 
 void UpdateAllImageViews()
@@ -188,14 +231,26 @@ CMeasureCtrls* GetMeasureCtrls(CView* pView/*NULL*/)
   return &pD->measureCtrls;
 }
 
-CBoundCtrls* GetBoundCtrls(CView* pView/*NULL*/)
+
+//CBoundCtrls* GetBoundCtrls(CView* pView/*NULL*/)
+//{
+//  CImageDoc* pD;
+//  if(pView==NULL)
+//     pD = (CImageDoc*)GetWIActiveDocument();
+//  else
+//	 pD = (CImageDoc*)pView->GetDocument();
+//  return &pD->boundCtrls;
+//}
+
+
+DigitMode::CApertureCtrls* GetApertureCtrls(CView* pView/*NULL*/)
 {
   CImageDoc* pD;
   if(pView==NULL)
      pD = (CImageDoc*)GetWIActiveDocument();
   else
 	 pD = (CImageDoc*)pView->GetDocument();
-  return &pD->boundCtrls;
+  return &pD->apertureCtrls;
 }
 
 CDigitInfo* GetDigitInfo(CView* pView/*NULL*/)
@@ -355,52 +410,52 @@ UINT InheritedThread(LPVOID pParam);
 
 BOOL BeginNotePadProcess(LPCTSTR strCommand)
 {
-  // атрибуты наследуемого потока
+  // Р°С‚СЂРёР±СѓС‚С‹ РЅР°СЃР»РµРґСѓРµРјРѕРіРѕ РїРѕС‚РѕРєР°
   SECURITY_ATTRIBUTES sa = 
   { 
     sizeof(SECURITY_ATTRIBUTES),
     NULL, TRUE 
   };
 
-  // создание нового рабочего потока
+  // СЃРѕР·РґР°РЅРёРµ РЅРѕРІРѕРіРѕ СЂР°Р±РѕС‡РµРіРѕ РїРѕС‚РѕРєР°
   CWinThread* pThread = AfxBeginThread(
     (AFX_THREADPROC)InheritedThread, 0, 
     THREAD_PRIORITY_IDLE, 0, 0, &sa);
 
-  // структуры необходимые для создания нового процесса
+  // СЃС‚СЂСѓРєС‚СѓСЂС‹ РЅРµРѕР±С…РѕРґРёРјС‹Рµ РґР»СЏ СЃРѕР·РґР°РЅРёСЏ РЅРѕРІРѕРіРѕ РїСЂРѕС†РµСЃСЃР°
   PROCESS_INFORMATION pi;
   STARTUPINFO si;
 
-  // заполняем структуру STARTUPINFO 
+  // Р·Р°РїРѕР»РЅСЏРµРј СЃС‚СЂСѓРєС‚СѓСЂСѓ STARTUPINFO 
   GetStartupInfo(&si);
 
-  // формируем командную строку для 
-  // создания/запуска нового процесса
-  // (объект класса CWinTread содержит 
-  // дескриптор потока)
+  // С„РѕСЂРјРёСЂСѓРµРј РєРѕРјР°РЅРґРЅСѓСЋ СЃС‚СЂРѕРєСѓ РґР»СЏ 
+  // СЃРѕР·РґР°РЅРёСЏ/Р·Р°РїСѓСЃРєР° РЅРѕРІРѕРіРѕ РїСЂРѕС†РµСЃСЃР°
+  // (РѕР±СЉРµРєС‚ РєР»Р°СЃСЃР° CWinTread СЃРѕРґРµСЂР¶РёС‚ 
+  // РґРµСЃРєСЂРёРїС‚РѕСЂ РїРѕС‚РѕРєР°)
   CString csCommand;
   csCommand = "notepad "; csCommand += strCommand;
  //   csCommand.Format("Notepad %d", pThread->m_hThread);
 
-  // получаем указатель на сформированную строку
+  // РїРѕР»СѓС‡Р°РµРј СѓРєР°Р·Р°С‚РµР»СЊ РЅР° СЃС„РѕСЂРјРёСЂРѕРІР°РЅРЅСѓСЋ СЃС‚СЂРѕРєСѓ
   LPTSTR lpCmdLine = 
     csCommand.GetBuffer(csCommand.GetLength());
 
-  // создание дочернего процесса
+  // СЃРѕР·РґР°РЅРёРµ РґРѕС‡РµСЂРЅРµРіРѕ РїСЂРѕС†РµСЃСЃР°
   CreateProcess(
-    NULL,       // имя модуля передадим во втором параметре
-    lpCmdLine,                 // командная строка процесса 
-    NULL,                     // используем атрибуты защиты 
-                                   // процесса по умолчанию 
-    NULL, // используем атрибуты защиты потока по умолчанию 
-    TRUE,                        // дескрипторы наследуются 
-    CREATE_DEFAULT_ERROR_MODE,      // стандартая обработка 
-                                                  // ошибок 
-    NULL,                  // переменные окружения не нужны 
-    NULL,                  // текущий каталог не используем 
-    &si,                      // передаем копию собственной 
-                                   // структуры STARTUPINFO 
-    &pi // получим описатель и другую информацию о процессе 
+    NULL,       // РёРјСЏ РјРѕРґСѓР»СЏ РїРµСЂРµРґР°РґРёРј РІРѕ РІС‚РѕСЂРѕРј РїР°СЂР°РјРµС‚СЂРµ
+    lpCmdLine,                 // РєРѕРјР°РЅРґРЅР°СЏ СЃС‚СЂРѕРєР° РїСЂРѕС†РµСЃСЃР° 
+    NULL,                     // РёСЃРїРѕР»СЊР·СѓРµРј Р°С‚СЂРёР±СѓС‚С‹ Р·Р°С‰РёС‚С‹ 
+                                   // РїСЂРѕС†РµСЃСЃР° РїРѕ СѓРјРѕР»С‡Р°РЅРёСЋ 
+    NULL, // РёСЃРїРѕР»СЊР·СѓРµРј Р°С‚СЂРёР±СѓС‚С‹ Р·Р°С‰РёС‚С‹ РїРѕС‚РѕРєР° РїРѕ СѓРјРѕР»С‡Р°РЅРёСЋ 
+    TRUE,                        // РґРµСЃРєСЂРёРїС‚РѕСЂС‹ РЅР°СЃР»РµРґСѓСЋС‚СЃСЏ 
+    CREATE_DEFAULT_ERROR_MODE,      // СЃС‚Р°РЅРґР°СЂС‚Р°СЏ РѕР±СЂР°Р±РѕС‚РєР° 
+                                                  // РѕС€РёР±РѕРє 
+    NULL,                  // РїРµСЂРµРјРµРЅРЅС‹Рµ РѕРєСЂСѓР¶РµРЅРёСЏ РЅРµ РЅСѓР¶РЅС‹ 
+    NULL,                  // С‚РµРєСѓС‰РёР№ РєР°С‚Р°Р»РѕРі РЅРµ РёСЃРїРѕР»СЊР·СѓРµРј 
+    &si,                      // РїРµСЂРµРґР°РµРј РєРѕРїРёСЋ СЃРѕР±СЃС‚РІРµРЅРЅРѕР№ 
+                                   // СЃС‚СЂСѓРєС‚СѓСЂС‹ STARTUPINFO 
+    &pi // РїРѕР»СѓС‡РёРј РѕРїРёСЃР°С‚РµР»СЊ Рё РґСЂСѓРіСѓСЋ РёРЅС„РѕСЂРјР°С†РёСЋ Рѕ РїСЂРѕС†РµСЃСЃРµ 
     );
 
    CDigitApp* pApp = (CDigitApp*) AfxGetApp();
@@ -408,14 +463,14 @@ BOOL BeginNotePadProcess(LPCTSTR strCommand)
    
   return TRUE;
 }
-// управляющая функция потока
+// СѓРїСЂР°РІР»СЏСЋС‰Р°СЏ С„СѓРЅРєС†РёСЏ РїРѕС‚РѕРєР°
 UINT InheritedThread(LPVOID pParam)
 {
-  // поток завершиться только при завершении
-  // процесса или другого события из-вне!
-  // самостоятельно поток не завершиться никогда
+  // РїРѕС‚РѕРє Р·Р°РІРµСЂС€РёС‚СЊСЃСЏ С‚РѕР»СЊРєРѕ РїСЂРё Р·Р°РІРµСЂС€РµРЅРёРё
+  // РїСЂРѕС†РµСЃСЃР° РёР»Рё РґСЂСѓРіРѕРіРѕ СЃРѕР±С‹С‚РёСЏ РёР·-РІРЅРµ!
+  // СЃР°РјРѕСЃС‚РѕСЏС‚РµР»СЊРЅРѕ РїРѕС‚РѕРє РЅРµ Р·Р°РІРµСЂС€РёС‚СЊСЃСЏ РЅРёРєРѕРіРґР°
   for (; ;)
-    Sleep(10);  // для экономии использования процессора
+    Sleep(10);  // РґР»СЏ СЌРєРѕРЅРѕРјРёРё РёСЃРїРѕР»СЊР·РѕРІР°РЅРёСЏ РїСЂРѕС†РµСЃСЃРѕСЂР°
 
   return 0;
 }

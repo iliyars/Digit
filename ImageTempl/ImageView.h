@@ -1,4 +1,4 @@
-#if !defined(AFX_IMAGEVIEW_H__0EB4F04B_79B3_4FDE_A46E_A1CA7E62D173__INCLUDED_)
+﻿#if !defined(AFX_IMAGEVIEW_H__0EB4F04B_79B3_4FDE_A46E_A1CA7E62D173__INCLUDED_)
 #define AFX_IMAGEVIEW_H__0EB4F04B_79B3_4FDE_A46E_A1CA7E62D173__INCLUDED_
 
 #if _MSC_VER > 1000
@@ -7,7 +7,19 @@
 // ImageView.h : header file
 //
 #include "BaseImageView.h"
-#include "..\Utils\contour.h"
+#include "Utils\contour.h"
+#include "DigitMode/FringeInputHandler.h"
+#include "DigitMode/BoundsInputHandler.h"
+#include "DigitMode/BoundsToolAdapter.h"
+#include "DigitMode/FringeToolAdapter.h"
+#include "DigitMode/HitTester.h"
+#include "DigitMode/SelectionManager.h"
+#include "DigitMode/CommandDispatcher.h"
+#include "DigitMode/CursorManager.h"
+#include "DigitMode/TooltipGenerator.h"
+#include "DigitMode/Rendering/ShapeDrawDispatcher.h"
+#include <afxcmn.h>
+#include <memory>
 
 class CBaseImageView;
 /////////////////////////////////////////////////////////////////////////////
@@ -15,23 +27,103 @@ class CBaseImageView;
 
 class CImageView : public CBaseImageView
 {
+private:
+    CDocument* m_pDoc{nullptr}; // Cached pointer to document (for convenience)
+    // ========================================================================
+    // Phase 5: Tool Input Handlers (CAD-Grade Architecture)
+    // ========================================================================
+    
+    DigitMode::FringeInputHandler m_fringeInputHandler;    ///< Fringe editing tool
+    DigitMode::BoundsInputHandler m_boundsInputHandler;    ///< Bounds editing tool
+    DigitMode::ShapeDrawDispatcher m_shapeDrawDispatcher; ///< Shape rendering dispatcher (Phase 4)
+    
+    // ========================================================================
+    // Day 3: Tool Adapters for InteractionManager
+    // ========================================================================
+    
+    DigitMode::BoundsToolAdapter* m_boundsToolAdapter{nullptr};   ///< Adapter for InteractionManager (raw ptr)
+    DigitMode::FringeToolAdapter* m_fringeToolAdapter{nullptr};   ///< Adapter for InteractionManager (raw ptr)
+    
+    // ========================================================================
+    // Legacy support infrastructure (will be integrated into tool handlers)
+    // ========================================================================
+    
+	DigitMode::SelectionManager m_selectionMgr;
+	DigitMode::HitTester m_hitTester;
+	DigitMode::CommandDispatcher m_cmdDispatcher;
+	DigitMode::CursorManager m_cursorMgr;
+	DigitMode::TooltipGenerator tooltipGen;
+    CToolTipCtrl m_tooltip; // dynamic tooltip for dots/segments
+    CString m_lastTip; // last shown tooltip text
+    
+public:
+    /**
+     * @brief Get view transform (from base class)
+     * 
+     * Phase 5: ViewTransform now owned by CBaseImageView.
+     * This accessor delegates to base class.
+     */
+    ViewTransform& GetViewTransform() { return CBaseImageView::m_viewTransform; }
+    
+    /**
+     * @brief Activate default editing tool in default mode
+     *
+     * Sets default tool handler as active tool in InteractionManager.
+     * Called from toolbar/menu handlers.
+     */
+    void ActivateDefaultTool();
+
+    /**
+     * @brief Activate fringe editing tool
+     * 
+     * Sets fringe handler as active tool in InteractionManager.
+     * Called from toolbar/menu handlers.
+     */
+    void ActivateFringeTool();
+    
+    /**
+     * @brief Activate bounds editing tool
+     * 
+     * Sets bounds handler as active tool in InteractionManager.
+     * Called from toolbar/menu handlers.
+     */
+    void ActivateBoundsTool();
+    
+    /**
+     * @brief Update tooltip control (override from BaseImageView)
+     * @param tooltip Tooltip text to display
+     */
+    void UpdateTooltip(const CString& tooltip) override;
+
 protected:
 	CImageView();           // protected constructor used by dynamic creation
 	DECLARE_DYNCREATE(CImageView)
 
 // Attributes
 public:
-    CPoint CursorPos;
 
     HDC hDC;
 
 // Operations
 public:
+    CDocument* GetDocument() { 
+        if(!m_pDoc)
+            return GetWIActiveDocument(); 
+		return m_pDoc;
+    }
     void Init();
     bool GetXPixelLine(CPoint P, double*& pR, double*& pF, int& nP);
     bool GetYPixelLine(CPoint P, double*& pR, double*& pF, int& nP);
 
 	void SingleIsoline(int pn, ISO_POINT *plist, double level, int ilevel);
+    // Draw image bitmap with view-aware sampling
+    void DrawImage(CDC* pDC);
+    // Center image in viewport
+    void CenterImageInView();
+    // Override zoom methods to use ViewTransform
+    void OnZoomIn();
+    void OnZoomOut();
+    void OnZoomFit();
 
 // Overrides
 	// ClassWizard generated virtual function overrides
@@ -54,21 +146,23 @@ protected:
 	
 protected:
     void DrawCrossedLines(CDC* pDC);
-    void DrawMouseMoveCrossedLines(CPoint P);
-    void BeginLine(CPoint P);
-    void EndLine(CPoint P2);
-    void DrawMouseMoveMeasureLine(CPoint P2);
+    void DrawBounds(CDC* pDC);
+    void DrawMouseMoveCrossedLines(CPoint P /* Screen */);
+    void BeginLine(CPoint P /* Screen */);
+    void EndLine(CPoint P2 /* Screen */);
+    void DrawMouseMoveMeasureLine(CPoint P2 /* Screen */);
     void DrawMeasureLine(CDC* pDC);
     void DrawDigitInfo(CDC* pDC);
     void DrawAproximation(CDC* pDC);
 
-    void BeginDragDot(CPoint P);
-    void DragDot(CPoint P, BOOL newPos=TRUE);
-    void DropDot(CPoint P);
+	// deperecated/eliminated use firnges editing methods (replaced by FringeInputHandler)
+    //void BeginDragDot(CPoint P /* Screen */);
+    //void DragDot(CPoint P /* Screen */, BOOL newPos=TRUE);
+    //void DropDot(CPoint P /* Screen */);
 
-    void BeginDragZapSection(CPoint P);
-    void DragZapSection(CPoint P, BOOL newPos=TRUE);
-    void DropZapSection(CPoint P);
+    //void BeginDragZapSection(CPoint P /* Screen */);
+    //void DragZapSection(CPoint P /* Screen */, BOOL newPos=TRUE);
+    //void DropZapSection(CPoint P /* Screen */);
 
 protected:
 	virtual ~CImageView();
@@ -80,73 +174,71 @@ protected:
 	// Generated message map functions
 	//{{AFX_MSG(CImageView)
 	afx_msg int OnCreate(LPCREATESTRUCT lpCreateStruct);
+	afx_msg void OnSize(UINT nType, int cx, int cy);
 	afx_msg void OnUpdateFileOpen(CCmdUI* pCmdUI);
     afx_msg void OnMeasure();
     afx_msg void OnUpdateMeasure(CCmdUI* pCmdUI);
     afx_msg void OnFotoSections();
     afx_msg void OnUpdateFotoSections(CCmdUI* pCmdUI);
-    afx_msg void OnExtBounds();
-    afx_msg void OnUpdateExtBounds(CCmdUI* pCmdUI);
-    afx_msg void OnInsBounds();
-    afx_msg void OnUpdateInsBounds(CCmdUI* pCmdUI);
-    afx_msg void OnZoom();
-    afx_msg void OnUpdateZoom(CCmdUI* pCmdUI);
-    afx_msg void OnUndo();
-    afx_msg void OnUpdateUndo(CCmdUI* pCmdUI);
 	afx_msg void OnAutoDigit();
+	afx_msg void OnUpdateAutoDigit(CCmdUI* pCmdUI);
 	afx_msg void OnFCMax();
 	afx_msg void OnUpdateFCMax(CCmdUI* pCmdUI);
 	afx_msg void OnFCMin();
 	afx_msg void OnUpdateFCMin(CCmdUI* pCmdUI);
 	afx_msg void OnFCMinMax();
 	afx_msg void OnUpdateFCMinMax(CCmdUI* pCmdUI);
-	afx_msg void OnUpdateAutoDigit(CCmdUI* pCmdUI);
 	afx_msg void OnClearDigit();
 	afx_msg void OnUpdateClearDigit(CCmdUI* pCmdUI);
 	afx_msg void OnCalcAproximation();
-    afx_msg void OnUpdateCalcAproximation(CCmdUI* pCmdUI);
-	afx_msg void OnAddDot();
-	afx_msg void OnUpdateAddDot(CCmdUI* pCmdUI);
-	afx_msg void OnRemoveDot();
-	afx_msg void OnUpdateRemoveDot(CCmdUI* pCmdUI);
-	afx_msg void OnRemoveFringe();
-	afx_msg void OnUpdateRemoveFringe(CCmdUI* pCmdUI);
-	afx_msg void OnAddZAPSection();
-	afx_msg void OnUpdateAddSection(CCmdUI* pCmdUI);
-	afx_msg void OnDelZAPSection();
-	afx_msg void OnUpdateDelSection(CCmdUI* pCmdUI);
-	afx_msg void OnShiftDotLeft();
-	afx_msg void OnUpdateShiftDotLeft(CCmdUI* pCmdUI);
-	afx_msg void OnShiftDotRight();
-	afx_msg void OnUpdateShiftDotRight(CCmdUI* pCmdUI);
-	afx_msg void OnRenumFringe();
-	afx_msg void OnUpdateRenumFringe(CCmdUI* pCmdUI);
-	afx_msg void OnRenumDot();
-	afx_msg void OnUpdateRenumDot(CCmdUI* pCmdUI);
-	afx_msg void OnNumberMinus();
-	afx_msg void OnUpdateNumberMinus(CCmdUI* pCmdUI);
-	afx_msg void OnNumberPlus();
-	afx_msg void OnUpdateNumberPlus(CCmdUI* pCmdUI);
-    afx_msg BOOL OnEraseBkgnd(CDC* pDC);
-    afx_msg void OnMouseMove(UINT nFlags, CPoint point);
-    afx_msg void OnLButtonDown(UINT nFlags, CPoint point);
-    afx_msg void OnLButtonUp(UINT nFlags, CPoint point);
-    afx_msg void OnRButtonDown(UINT nFlags, CPoint point);
-    afx_msg void OnRButtonUp(UINT nFlags, CPoint point);
-    afx_msg BOOL OnSetCursor(CWnd* pWnd, UINT nHitTest, UINT message);
-    afx_msg void OnSize(UINT nType, int cx, int cy);
-	afx_msg void OnMove(int x, int y);
-    afx_msg void OnKillFocus(CWnd* pNewWnd);
-	afx_msg void OnHScroll(UINT nSBCode, UINT nPos, CScrollBar* pScrollBar);
-	afx_msg void OnVScroll(UINT nSBCode, UINT nPos, CScrollBar* pScrollBar);
-	afx_msg void OnContextMenu(CWnd* pWnd, CPoint point);
-	afx_msg void OnSetFocus(CWnd* pOldWnd);
-	afx_msg void OnKeyDown(UINT nChar, UINT nRepCnt, UINT nFlags);
-	afx_msg void OnTimer(UINT nIDEvent);
-	afx_msg void OnLButtonDblClk(UINT nFlags, CPoint point);
-	afx_msg void OnRButtonDblClk(UINT nFlags, CPoint point);
-	//}}AFX_MSG
+	afx_msg void OnUpdateCalcAproximation(CCmdUI* pCmdUI);
+	
+	// ========================================================================
+	// Undo/Redo Command Handlers
+	// ========================================================================
+	
+	afx_msg void OnEditUndo();
+	afx_msg void OnUpdateEditUndo(CCmdUI* pCmdUI);
+	afx_msg void OnEditRedo();
+	afx_msg void OnUpdateEditRedo(CCmdUI* pCmdUI);
+	
+	// ========================================================================
+	// Bounds Editing Command Handlers
+	// ========================================================================
+
+    // Add shapes
+    afx_msg void OnAddBoundCircle();
+    afx_msg void OnUpdateAddBound(CCmdUI* pCmdUI);
+    afx_msg void OnAddBoundEllipse();
+    afx_msg void OnAddBoundRect();
+    afx_msg void OnAddBoundPolygon();
+    // Mode switching
+    afx_msg void OnBoundVisisbility();
+    afx_msg void OnUpdateBoundVisibility(CCmdUI* pCmdUI);
+    afx_msg void OnBoundModeSelect();
+    afx_msg void OnUpdateBoundModeSelect(CCmdUI* pCmdUI);
+    afx_msg void OnBoundModeDelete();
+    afx_msg void OnUpdateBoundModeDelete(CCmdUI* pCmdUI);
+
+    // Fringes edit (temporary)
+    afx_msg void OnFringesEdit();
+    afx_msg void OnUpdateFringesEdit(CCmdUI* pCmdUI);
+    afx_msg void OnDotEdit();
+    afx_msg void OnUpdateDotEdit(CCmdUI* pCmdUI);
+    afx_msg void OnFringesSelect();
+    afx_msg void OnUpdateFringesSelect(CCmdUI* pCmdUI);
+	void NumberFringes(bool forward);
+    afx_msg void OnNumberFringesForward();
+    afx_msg void OnUpdateNumberFringes(CCmdUI* pCmdUI);
+    afx_msg void OnNumberFringesBackward();
+	void DeltaFringes(bool increase);
+    afx_msg void OnFringeIncreaseNumber();
+    afx_msg void OnUpdateDeltaFringeNumber(CCmdUI* pCmdUI);
+    afx_msg void OnFringeDecreaseNumber();
+    //}}AFX_MSG
 	DECLARE_MESSAGE_MAP()
+public:
+    virtual BOOL PreTranslateMessage(MSG* pMsg);
 };
 
 /////////////////////////////////////////////////////////////////////////////

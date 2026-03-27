@@ -6,14 +6,15 @@
 #endif // _MSC_VER > 1000
 // ImageDoc.h : header file
 //
-#include "..\ImageTempl\BaseImageDoc.h" 
-#include "..\ImageTempl\BaseImageView.h" 
-#include "..\InterfSolver\Numbering\CalcAprImageMatr.h" 
+#include "ImageTempl\BaseImageDoc.h" 
+#include "ImageTempl\BaseImageView.h" 
+#include "InterfSolver\Numbering\CalcAprImageMatr.h" 
 
 
 class CSectionFrame;
 class CBaseImageDoc;
 class CImageView;
+
 /////////////////////////////////////////////////////////////////////////////
 // CImageDoc document
 
@@ -25,6 +26,14 @@ protected:
 
 // Attributes
 public:
+	struct CachedOpenInfo {
+		int LoadedFileType{ T_PIC };
+		CString ResolvedImagePath;
+		NUMBERING_INTERFEROGRAM_INFO* pIntInfo{ nullptr };
+	};
+	static void RegisterCachedOpenInfo(const CString& openPathKey, const CachedOpenInfo& data);
+	static BOOL ConsumeCachedOpenInfo(const CString& openPathKey, CachedOpenInfo& data);
+
     CSectionFrame* pHorz;
     CSectionFrame* pVert;
 	int LoadedFileType;

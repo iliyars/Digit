@@ -1,15 +1,17 @@
-#include <malloc.h>
-#include "..\stdafx.h"
-#include "..\AppDef.h"
-#include "..\Utils\mutils.h"
+я╗┐#include <malloc.h>
+#include <memory>
+
+#include "stdafx.h"
+#include "AppDef.h"
+#include "Utils\FileUtils.h"
+#include "Utils\mutils.h"
 #include "ImageCtrls.h"
-#include "..\MGTools\Include\Utils\Utils.h"
-#include "..\MGTools\Include\Image\SecPcx.h"
-#include "..\MGTools\Include\Image\SecJpeg.h"
-#include "..\MGTools\Include\Image\SecGif.h"
-#include "..\MGTools\Include\Image\SecTarga.h"
-#include "..\MGTools\Include\Image\SecTiff.h"
-#include "..\MGTools\Include\Utils\Utils.h"
+#include "MGTools\Include\Utils\Utils.h"
+#include "MGTools\Include\Image\SecPcx.h"
+#include "MGTools\Include\Image\SecJpeg.h"
+#include "MGTools\Include\Image\SecGif.h"
+#include "MGTools\Include\Image\SecTarga.h"
+#include "MGTools\Include\Image\SecTiff.h"
 //====================================================================
 CImageCtrls::CImageCtrls()
 {
@@ -28,18 +30,15 @@ void CImageCtrls::Init()
 
 void CImageCtrls::PrepareNewImage()
 {
-    kZoom = 1.;
     kContrast = 1.;
     kBright = 1.;
-    kZoomHorz = 1.;
-    kZoomVert = 1.;
-	ScrollPosPoint = CPoint(-1,-1);
 
     if(m_pDIB)
 		delete m_pDIB;
     m_pDIB = NULL;
     ImageSize.cx = 0;
     ImageSize.cy = 0;
+	InvalidateImage();
 }
 
 CImageCtrls::~CImageCtrls()
@@ -52,12 +51,8 @@ CImageCtrls::~CImageCtrls()
 CImageCtrls& CImageCtrls::operator=(const CImageCtrls& rhs)
 {
   if(this==&rhs) return *this;
-    kZoom = rhs.kZoom;
     kContrast = rhs.kContrast;
     kBright = rhs.kBright;
-    kZoomHorz = rhs.kZoomHorz;
-    kZoomVert = rhs.kZoomVert;
-	ScrollPosPoint = rhs.ScrollPosPoint;
     m_pDIB = rhs.m_pDIB;
     ImageSize = rhs.ImageSize;
     for(int i=0; i < 256; i++){
@@ -67,16 +62,31 @@ CImageCtrls& CImageCtrls::operator=(const CImageCtrls& rhs)
     return *this;
 }
 
-void CImageCtrls::SetkZoomHorz(int Procent)
+const unsigned char* CImageCtrls::GetBitmapData() const
 {
-	double kZ = Procent*0.01;
-	kZoomHorz = kZ;
+    return m_pDIB ? m_pDIB->m_lpSrcBits : nullptr;
 }
 
-void CImageCtrls::SetkZoomVert(int Procent)
+unsigned char CImageCtrls::GetPixel(int x, int y) const
 {
-	double kZ = Procent*0.01;
-	kZoomVert = kZ;
+    if (!m_pDIB) {
+        return 0;
+    }
+
+    const int width = static_cast<int>(m_pDIB->m_dwWidth);
+    const int height = static_cast<int>(m_pDIB->m_dwHeight);
+
+    if (x < 0 || x >= width || y < 0 || y >= height) {
+        return 0;
+    }
+
+    const int row = (height - 1) - y;
+    if (row < 0 || row >= height) {
+        return 0;
+    }
+
+    const size_t index = static_cast<size_t>(row) * static_cast<size_t>(width) + static_cast<size_t>(x);
+    return m_pDIB->m_lpSrcBits[index];
 }
 
 CRect CImageCtrls::GetDIBRect()
@@ -91,100 +101,83 @@ CRect CImageCtrls::GetDIBRect()
 
 BOOL CImageCtrls::ConvertToDIB(CString& name)
 {
-  char path[_MAX_PATH];
-  GetTempPath(_MAX_PATH, path);
+    fs::path inputPath((LPCTSTR)name);
 
-  CString nameOTH = name;
-  CString ext = name.Right(3);
-  ext.MakeUpper();
+    int type = FileType(inputPath.string());
+    if (type < 0)
+        return FALSE;
 
-  name = name.Left(name.GetLength()-3);
-  int iPos = name.ReverseFind('\\');
-  name = name.Mid(iPos+1);
-  CString nameDIB = path + name + CString("bmp");
+    // Allow only known image types
+    if (type < T_BMP || type > T_TIF)
+        return FALSE;
 
-  SECDib* pDib = new SECDib;
-  SECPcx* pPCX = NULL;
-  SECJpeg* pJPG = NULL;
-  SECGif* pGIF = NULL;
-  SECTarga* pTGA = NULL;
-  SECTiff* pTIF = NULL;
-  BOOL res;
-  if(ext == "BMP"){
-     res = pDib->LoadImage(LPCTSTR(nameOTH));
-	 if(!res){
-		 delete pDib;
-		 return FALSE;
-	 }
-  }
-  else if(ext == "PCX"){
-	  pPCX = new SECPcx;
-	  res = pPCX->LoadImage(LPCTSTR(nameOTH));
-	  if(!res || !pDib->ConvertImage(pPCX)){
-		  if(pPCX) delete pPCX;
-		  if(pDib) delete pDib;
-		  return FALSE;
-	  }
-  }
-  else if(ext == "JPG"){
-	  pJPG = new SECJpeg;
-	  res = pJPG->LoadImage(LPCTSTR(nameOTH));
-	  if(!res || !pDib->ConvertImage(pJPG)){
-		  if(pJPG) delete pJPG;
-		  if(pDib) delete pDib;
-		  return FALSE;
-	  }
-  }
-   else if(ext == "GIF"){
-	  pGIF = new SECGif;
-	  res = pGIF->LoadImage(LPCTSTR(nameOTH));
-	  if(!res ||!pDib->ConvertImage(pGIF)){
-		  if(pGIF) delete pGIF;
-		  if(pDib) delete pDib;
-		  return FALSE;
-	  }
-   }
-   else if(ext == "TGA"){
-	  pTGA = new SECTarga;
-	  res = pTGA->LoadImage(LPCTSTR(nameOTH));
-	  if(!res || !pDib->ConvertImage(pTGA)){
-		  if(pTGA) delete pTGA;
-		  if(pDib) delete pDib;
-		  return FALSE;
-	  }
-   }
-   else if(ext == "TIF"){
-	  pTIF = new SECTiff;
-	  res = pTIF->LoadImage(LPCTSTR(nameOTH));
-	  if(!res ||!pDib->ConvertImage(pTIF)){
-		  if(pTIF) delete pTIF;
-		  if(pDib) delete pDib;
-		  return FALSE;
-	  }
-   }
+    // NOTE: should always create temporary .bmp, even if an original file is .bmp already
+    // This temporary .bmp is used for undo logic and wil be erazed on file close
+    // Build temporary .bmp output path
+    char tmpPath[_MAX_PATH];
+    GetTempPath(_MAX_PATH, tmpPath);
+    fs::path outPath = fs::path(tmpPath) / inputPath.stem();
+    outPath.replace_extension(".bmp");
 
-  CFile fl;
-  if(fl.Open(LPCTSTR(nameDIB), CFile::modeCreate|CFile::modeWrite)==NULL){
-    if(pPCX) delete pPCX;
-    if(pDib) delete pDib;
-    return FALSE;
-  }
+    // Prepare DIB target
+    auto dib = std::make_unique<SECDib>();
+    BOOL res = FALSE;
 
-  pDib->SaveImage(&fl);
-  fl.Close();
+    switch (type)
+    {
+    case T_BMP: {
+        // If already BMP, do conversion to asure the format compatibility
+        auto src = std::make_unique<SECDib>();
+        if (src->LoadImage(name) && dib->ConvertImage(src.get()))
+            res = TRUE;
+        break;
+    }
+    case T_PCX: {
+        auto src = std::make_unique<SECPcx>();
+        if(src->LoadImage(name) && dib->ConvertImage(src.get()))
+            res = TRUE;
+        break;
+    }
+    case T_JPG: {
+        auto src = std::make_unique<SECJpeg>();
+        if (src->LoadImage(name) && dib->ConvertImage(src.get()))
+            res = TRUE;
+        break;
+    }
+    case T_GIF: {
+        auto src = std::make_unique<SECGif>();
+        if (src->LoadImage(name) && dib->ConvertImage(src.get()))
+            res = TRUE;
+        break;
+    }
+    case T_TGA: {
+        auto src = std::make_unique<SECTarga>();
+        if (src->LoadImage(name) && dib->ConvertImage(src.get()))
+            res = TRUE;
+        break;
+    }
+    case T_TIF: {
+        auto src = std::make_unique<SECTiff>();
+        if (src->LoadImage(name) && dib->ConvertImage(src.get()))
+            res = TRUE;
+        break;
+    }
+    default:
+        return FALSE;
+    }
 
+    if (!res)
+        return FALSE;
 
-   name = nameDIB;
+    CFile file;
+    if (!file.Open((LPCTSTR)outPath.string().c_str(), CFile::modeCreate | CFile::modeWrite))
+        return FALSE;
 
-   if(pPCX) delete pPCX;
-   if(pDib) delete pDib;
-   if(pJPG) delete pJPG;
-   if(pGIF) delete pGIF;
-   if(pTGA) delete pTGA;
-   if(pTIF) delete pTIF;
+    dib->SaveImage(&file);
+    file.Close();
 
-//  pCtrls->needConvertImage = FALSE;
-   return TRUE;
+    name = outPath.c_str();
+    return TRUE;
 }
 
 BOOL CImageCtrls::ConvertToGrayScale(CDC* pDC, LPCTSTR fname)
@@ -277,21 +270,22 @@ BOOL CImageCtrls::ConvertToGrayScale(CDC* pDC, LPCTSTR fname)
 		delete m_pDIB;
     m_pDIB = new SECDib;
     m_pDIB->LoadImage(fname);
+
     return TRUE;
 }
 
 bool CImageCtrls::LoadImage(CString& fname)
 {
     //Note, could have done new SECDIB(filename) too?
-
-    if(m_pDIB)
-		delete m_pDIB;
-    m_pDIB = new SECDib;
+	delete m_pDIB;
+	InvalidateImage();
 
     if(!ConvertToDIB(fname))
           return false;
 	
+    m_pDIB = new SECDib;
     if (m_pDIB->LoadImage(LPCTSTR(fname)) == FALSE){
+        delete m_pDIB;
 		TCHAR buffer[256];
 		_stprintf(buffer,_T("Imagetst could not load DIB/BMP file: %s!"), LPCTSTR(fname));
 		AfxMessageBox(buffer,MB_ICONEXCLAMATION|MB_OK);
@@ -308,28 +302,7 @@ void CImageCtrls::SaveImage(LPCTSTR fname)
 {
 	if(!m_pDIB)
 		return;
-	 int Type;
-     CString FileExt = fname;
-	 FileExt = FileExt.Right(3);
-     FileExt.MakeUpper();
-     if(FileExt == "BMP"){
-      Type = T_BMP;
-     }
-     else if(FileExt == "PCX"){
-         Type = T_PCX;
-     }
-     else if(FileExt == "JPG"){
-         Type = T_JPG;
-     }
-     else if(FileExt == "GIF"){
-        Type = T_GIF;
-     }
-     else if(FileExt == "TGA"){
-         Type = T_TGA;
-     }
-     else if(FileExt == "TIF"){
-         Type = T_TIF;
-     }
+	auto Type = FileType(fname);
 	switch(Type){
 	  case T_BMP: OnFileSaveAsDib(fname); break;
 	  case T_PCX: OnFileSaveAsPcx(fname); break;
@@ -484,95 +457,3 @@ void CImageCtrls::OnFileSaveAsTiff(LPCTSTR fname)
 		}
 	}
 }
-
-/*****************  Заголовок PCX  **************/
-struct pcxheader {
-                 char       manuf;          /* Всегда =10 для Paintbrush     */
-                 char       hard;           /* Информация о версии           */
-                 char       encod;          /* Групповое кодирование(=1)     */
-                 char       bitpx;          /* Бит на точку                  */
-                 int        x1;             /* Размеры картинки(включит.)    */
-                 int        y1;
-                 int        x2;
-                 int        y2;
-                 int        hres;           /* Гориз.разрешение дисплея      */
-                 int        vres;           /* Вертик.разрешение дисплея     */
-                 char       clrma[48];      /* Палитра                       */
-                 char       vmode;          /* (игнорируется)                */
-                 char       nplanes;        /* Кол-во плоскостей (вер.2.5=0) */
-                 int        bplin;          /* Байт на строку                */
-                 int        palinfo;        /* Информ.о палитре (1=цв.,2=сер)*/
-                 int        shres;          /* Разрешение сканнера           */
-                 int        svres;          /*                               */
-                 char       xtra[54];       /* Доп.пустое место (фильтр)     */
-                 }      hh;
-
-
-/*========================================================================*/
-/*
-void CImageCtrls::OnFileSaveAsPcx(LPCTSTR fname)
-{
-  int             i,j,k,n;
-  unsigned char   *img,*pc;
-  int width, height;
-  char   rgb[256*4];   
-
-  FILE* file;
-  file = fopen(fname, "wb");
-  
-  width = m_pDIB->dwGetWidth() + 1;
-  height = m_pDIB->dwGetHeight() + 1;
-
-  hh.manuf=10;
-  hh.hard=5;
-  hh.encod=1;
-  hh.bitpx=8;
-  hh.x1=0;
-  hh.y1=0;
-  hh.x2=width-1;
-  hh.y2=height-1;
-  hh.hres=0;
-  hh.vres=0;
-  hh.vmode=0;
-  hh.nplanes=1;
-  hh.bplin=width;
-  hh.palinfo=2;
-  hh.shres=0;
-  hh.svres=0;
-  fwrite(&hh,128,1, file);
-
-  unsigned char* lpDIBBits = (unsigned char*)m_pDIB->m_lpSrcBits;
-  pc=(unsigned char*) malloc((long)width*2*sizeof(unsigned char));
-  img=lpDIBBits+512;
-  for(i=0;i<height;i++)
-  {
-  for(k=j=0;k<width;k++)
-      {
-      if(img[k]==img[k+1] && k+1<width)
-        {
-        for(n=1;n<63 && k+1<width && img[k]==img[k+1];n++,k++);
-        pc[j++]=n+0xC0;
-        pc[j++]=img[k];
-        }
-      else
-        {
-        if(img[k]>=(unsigned char)0xC0) pc[j++]=0xC1;
-        pc[j++]=img[k];
-        }
-      }
-  fwrite(pc,j,1,file);
-  img+=512;
-  }
-for(i=0;i<256;i++)
-  {
-  rgb[(i+i+i)]=i;
-  rgb[(i+i+i)+1]=i;
-  rgb[(i+i+i)+2]=i;
-  }
- fwrite("\14",1,1,file);
- fwrite(rgb,3,256,file);
- free(pc);
-}
-*/
-/*========================================================================*/
-

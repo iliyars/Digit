@@ -93,6 +93,9 @@
     <ClCompile Include="Tools\ClassicAberr.cpp">
       <Filter>Source Files\Tools</Filter>
     </ClCompile>
+    <ClCompile Include="Tools\XYShape.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="InterfSolver.rc">
@@ -184,6 +187,9 @@
     <ClInclude Include="Tools\Sort.h">
       <Filter>Header Files\Include_H</Filter>
     </ClInclude>
+    <ClInclude Include="Tools\XYShape.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <CustomBuild Include="InterfSolver.def">
@@ -192,6 +198,8 @@
     <CustomBuild Include="res\InterfSolver.rc2">
       <Filter>Resource Files</Filter>
     </CustomBuild>
-    <CustomBuild Include="ReadMe.txt" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Tools\MATRIX_TRANSPOSE_BUG_FIX.md" />
   </ItemGroup>
 </Project>

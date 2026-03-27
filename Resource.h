@@ -1,5 +1,5 @@
-//{{NO_DEPENDENCIES}}
-// Microsoft Developer Studio generated include file.
+﻿//{{NO_DEPENDENCIES}}
+// Microsoft Visual C++ generated include file.
 // Used by EngLangD.rc
 //
 #define IDD_apply_angle                 3
@@ -60,6 +60,9 @@
 #define IDR_EDITTOOLS                   199
 #define IDB_BITMAP17                    200
 #define IDD_APPROXSET_DLG               201
+#define IDR_TOOLBAR_APERTURE            201
+#define IDR_TOOLBAR_APERTURE_P          202
+#define IDB_BITMAP18                    204
 #define IDC_SEL_PT_CURSOR               210
 #define IDC_SEL_SEC_CURSOR              221
 #define IDC_MEASURE_CUR                 226
@@ -119,7 +122,7 @@
 #define IDBM_PREOPEN_PICTURE            1124
 #define IDD_FILE_OPEN                   32771
 #define IDD_FILE_SAVE_AS                32772
-#define IDD_UNDO                        32773
+#define IDD_EDIT_UNDO                   32773
 #define IDD_ZOOM_IMAGE                  32774
 #define IDD_CONTRAST_BRIGHTNESS         32775
 #define IDD_ROTATION_IMAGE              32776
@@ -159,12 +162,12 @@
 #define IDD_HELP                        32815
 #define IDD_E_SEC_D                     32817
 #define IDD_E_FR_D                      32818
-#define IDD_ADD_DOT_D                   32819
-#define IDD_DEL_DOT_D                   32820
-#define IDD_RENUM_DOT_D                 32821
-#define IDD_RENUM_FR_D                  32822
+#define IDD_FRINGE_EDIT                 32819
+#define IDD_DOT_EDIT                    32820
+#define IDD_NUMBER_FRINGES_FORWARD      32821
+#define IDD_NUMBER_FRINGES_BACKWARD     32822
 #define IDD_NUMBER_D                    32823
-#define IDD_DEL_FR_D                    32824
+#define IDD_FRINGE_NAVIGATE             32824
 #define IDD_ADD_SEC_D                   32825
 #define IDD_DEL_SEC_D                   32826
 #define IDD_SEC_LEFT_D                  32827
@@ -213,17 +216,26 @@
 #define IDD_DIGIT_PARAMETERS            32873
 #define IDD_ADV_PARAMETERS              32874
 #define IDD_CALC_APROX                  32875
+#define IDD_EDIT_REDO                   32876
 #define ID_FRINGE_NUM                   59395
 #define ID_FRINGE_NUM_CTRL              59396
 #define IDW_EDIT                        59397
+#define ID_BOUND_VISIBILITY             59400
+#define ID_ADD_BOUND_CIRCLE             59401
+#define ID_ADD_BOUND_ELLIPSE            59402
+#define ID_ADD_BOUND_RECT               59403
+#define ID_ADD_BOUND_POLYGON            59404
+#define ID_BOUND_MODE_SELECT            59405
+#define ID_BOUND_MODE_DELETE            59406
+#define ID_BOUND_CANCEL_DRAFT           59407
 
 // Next default values for new objects
 // 
 #ifdef APSTUDIO_INVOKED
 #ifndef APSTUDIO_READONLY_SYMBOLS
 #define _APS_3D_CONTROLS                     1
-#define _APS_NEXT_RESOURCE_VALUE        202
-#define _APS_NEXT_COMMAND_VALUE         32876
+#define _APS_NEXT_RESOURCE_VALUE        205
+#define _APS_NEXT_COMMAND_VALUE         32877
 #define _APS_NEXT_CONTROL_VALUE         1037
 #define _APS_NEXT_SYMED_VALUE           101
 #endif

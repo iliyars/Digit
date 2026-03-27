@@ -1,8 +1,8 @@
-#include "controls.h"
-#include "..\Utils\mutils.h"
-#include "..\MGTools\Include\Utils\Utils.h"
-#include "..\ImageTempl\ImageDoc.h"
-#include "..\ImageTempl\ImageView.h"
+ï»¿#include "controls.h"
+#include "Utils\mutils.h"
+#include "MGTools\Include\Utils\Utils.h"
+#include "ImageTempl\ImageDoc.h"
+#include "ImageTempl\ImageView.h"
 
 CControls::CControls()
 {
@@ -33,61 +33,61 @@ void CControls::Init()
 //   if(ReadSection("FRAGMENTCOLOR", "Color1", tCol, GetIniFile()))
 //        Color = atoi(tCol);
 //   else
-      Color = RGB(255, 128, 192);//ìàëèí
+      Color = RGB(255, 128, 192);//Ð¼Ð°Ð»Ð¸Ð½
     ObjColors.Add(Color);
 
 //   if(ReadSection("FRAGMENTCOLOR", "Color2", tCol, GetIniFile()))
 //        Color = atoi(tCol);
 //   else
-      Color = RGB(102, 153, 255);//ãîëóá-ñåðûé
+      Color = RGB(102, 153, 255);//Ð³Ð¾Ð»ÑƒÐ±-ÑÐµÑ€Ñ‹Ð¹
     ObjColors.Add(Color);
 
 //   if(ReadSection("FRAGMENTCOLOR", "Color3", tCol, GetIniFile()))
 //        Color = atoi(tCol);
 //   else
-      Color = RGB(255, 0, 204);//ìàëèí
+      Color = RGB(255, 0, 204);//Ð¼Ð°Ð»Ð¸Ð½
      ObjColors.Add(Color);
     
 //   if(ReadSection("FRAGMENTCOLOR", "Color4", tCol, GetIniFile()))
 //        Color = atoi(tCol);
 //   else
-      Color = RGB(255, 153, 0);//îðàíæ
+      Color = RGB(255, 153, 0);//Ð¾Ñ€Ð°Ð½Ð¶
     ObjColors.Add(Color);
 
 //   if(ReadSection("FRAGMENTCOLOR", "Color5", tCol, GetIniFile()))
 //        Color = atoi(tCol);
 //   else
-      Color = RGB(102, 204, 102);//çåë
+      Color = RGB(102, 204, 102);//Ð·ÐµÐ»
     ObjColors.Add(Color);
 
 //   if(ReadSection("FRAGMENTCOLOR", "Color6", tCol, GetIniFile()))
 //        Color = atoi(tCol);
 //   else
-      Color = RGB(153, 51, 153);//ôèîëåò
+      Color = RGB(153, 51, 153);//Ñ„Ð¸Ð¾Ð»ÐµÑ‚
     ObjColors.Add(Color);
     
 //   if(ReadSection("FRAGMENTCOLOR", "Color7", tCol, GetIniFile()))
 //        Color = atoi(tCol);
 //   else
-      Color = RGB(255, 153, 153);//ñâåò êèðïè÷
+      Color = RGB(255, 153, 153);//ÑÐ²ÐµÑ‚ ÐºÐ¸Ñ€Ð¿Ð¸Ñ‡
     ObjColors.Add(Color);
 
 //   if(ReadSection("FRAGMENTCOLOR", "Color8", tCol, GetIniFile()))
 //        Color = atoi(tCol);
 //   else
-      Color = RGB(204, 102, 102);//êîðè÷íåâûé
+      Color = RGB(204, 102, 102);//ÐºÐ¾Ñ€Ð¸Ñ‡Ð½ÐµÐ²Ñ‹Ð¹
     ObjColors.Add(Color);
 
 //   if(ReadSection("FRAGMENTCOLOR", "Color9", tCol, GetIniFile()))
 //        Color = atoi(tCol);
 //   else
-      Color = RGB(255, 153, 153);//ñâåò êèðïè÷
+      Color = RGB(255, 153, 153);//ÑÐ²ÐµÑ‚ ÐºÐ¸Ñ€Ð¿Ð¸Ñ‡
     ObjColors.Add(Color);
 
 //   if(ReadSection("FRAGMENTCOLOR", "Color10", tCol, GetIniFile()))
 //        Color = atoi(tCol);
 //   else
-      Color = RGB(51, 255, 255);//ãîëóáîé
+      Color = RGB(51, 255, 255);//Ð³Ð¾Ð»ÑƒÐ±Ð¾Ð¹
     ObjColors.Add(Color);
 }
 
@@ -206,9 +206,17 @@ bool CControls::GetCorrectFilterForSave(CString& str, int& nFilters)
 	nFilters = 0;
 	
 	if(pDI->IsDots()){
-     lan = "Files (FRN)";
+     lan = "Digit Interferogram Files (FRN)";
      str += lan; str += (TCHAR)NULL;
      str += "*.frn"; str += (TCHAR)NULL;
+	 nFilters += 1;
+	 lan = "FinFringe Interferogram Files (FRN)";
+	 str += lan; str += (TCHAR)NULL;
+	 str += "*.frn"; str += (TCHAR)NULL;
+	 nFilters += 1;
+	 lan = "Phase Map (MTR)";
+	 str += lan; str += (TCHAR)NULL;
+	 str += "*.mtr"; str += (TCHAR)NULL;
 	 nFilters += 1;
 	}
     if(pDI->IsZapSections()){
@@ -246,3 +254,28 @@ void CControls::OnCloseImageDocument()
 	}
 }
 
+DigitMode::FringeEditMode CControls::GetEditMode()
+{
+	/*
+#define E_ADD_DOT        0
+#define E_DELETE_DOT     1
+#define E_DELETE_FRINGE  2
+#define E_ADD_SECTION    3
+#define E_DELETE_SECTION 4
+#define E_SECTION_LEFT   5
+#define E_SECTION_RIGHT  6
+#define E_RENUM_DOT      7
+#define E_RENUM_FRINGE   8
+
+	*/
+	switch (ActiveEditMode) {
+	  case E_ADD_SECTION:
+		return DigitMode::FringeEditMode::Navigate;
+	  case E_ADD_DOT:
+		return DigitMode::FringeEditMode::Draw;
+	  case E_RENUM_DOT:
+		return DigitMode::FringeEditMode::DotEdit;
+	  default:
+		return DigitMode::FringeEditMode::Navigate;
+	}
+}
